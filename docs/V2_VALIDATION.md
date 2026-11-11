@@ -1,5 +1,28 @@
 # v2 implementation and validation
 
+## Entropy 2.2 revision — material continuity
+
+The former 0.8-second frozen-source crossfade is replaced by a queued transition controller and two live material renderers. Geometry, palette, percussion and photo history remain shared. Default duration is 6 seconds, adjustable to 2–14 seconds. Quintic easing settles both ends; newer requests update one pending destination instead of interrupting the active movement. A short rest separates queued passages. Mode switches preserve the latest requested material.
+
+Sediment, Mineral, Organic, Full Collection and custom subsets restrict automatic material cycling. A single-member set retains its material. The four transition methods are dissolve/condense, reshuffle/rebuild, corrode/regrow and unthread/weave. Pair-aware selection respects each family's preferred route. WebGL performs continuous displacement and density exchange; the Canvas fallback uses live transforms or spatial masks with simpler motion.
+
+Other continuity fixes: cell radius interpolates with the form; photo recomposition blends from the currently visible pixels over 2.8 seconds; photographic rotation follows continuous passage progress instead of jumping with the integer epoch. Dust retains 6,700 marks but batches them into 32 pigment paths to reduce paint calls.
+
+Checks completed for this revision:
+
+- Node transition tests passed: duration, latest-selection queue, live handoff, reset, family definitions, pair routing and continuous easing/masks.
+- Chrome sampled each GPU transition at 120 equal intervals with frozen inputs, equivalent to a two-second transition sampled at 60 Hz. Exact endpoints and values immediately beside them matched the source/target samples. Maximum adjacent mean change was approximately 1.10–1.43 on a 0–255 premultiplied-red scale, using a 90×90 probe. This checks visual continuity; it is not a measured 60 FPS claim.
+- Both live source and destination visibly changed under an isolated kick during a transition. Queue handling, family restriction, abstract/image handoff and 390 px viewport checks passed with no application JavaScript errors.
+- Pause freezes progress; Reset clears active/pending transitions; mode changes retain a queued material; a one-material custom set stays fixed across multiple passages. All passed.
+- Photo output matched exactly across an isolated passage boundary after the rotation fix. Monochrome corrosion introduced no chroma. Forced Canvas fallback passed endpoint and nonempty-intermediate checks for all four methods.
+- All eight material/observation-mode combinations rendered successfully; automatic family cycling passed.
+- The generated PCM fixture played through the real AudioWorklet while a six-second material transition was active. All eight expected isolated/quiet drum events passed the 160 ms acceptance window, with no application errors. Node spectral and PCM detector suites also passed.
+- Five-form evolution, form hold, photo accumulation, image upload, palette selection, pause, PNG export and mobile layout passed the browser regression check.
+- Direct-from-disk Chrome verification passed with the raw PCM AudioWorklet active and PNG export during an abstract-to-photo transition. The isolated Playwright browser required its documented file-URL access option; the instrument itself needs no such setting when opened normally.
+- Dense Strata-to-Dust CPU submission time in the local paused Chrome check measured about 22.1 ms median / 26.4 ms maximum over 16 frames after batching, compared with about 36.2 ms median before batching. This excludes animation updates and asynchronous GPU/compositor costs; it is not an end-to-end frame-rate guarantee. Hardware, photo rendering and complex passages affect performance.
+
+Regenerate the visual study with `tests/capture-journey.js`. Transition checks are `tests/browser-transitions.js` and `tests/browser-transition-edges.js`, run through Playwright CLI against the optional local server. The validation scripts write temporary evidence under ignored `output/playwright/`.
+
 ## Entropy 2.1 revision
 
 The active project was renamed Entropy, including the interface, documentation, audio-worklet names, export filenames and local folder. The original archive remains unchanged in the ignored local archive directory.

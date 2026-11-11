@@ -1,4 +1,4 @@
-# ENTROPY / Living Matter v2.1
+# ENTROPY / Living Matter v2.2
 
 An audio-reactive visual instrument with charcoal, bone-white and oxide material palettes. Updated 11 November 2026.
 
@@ -35,7 +35,30 @@ Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server listens only on this 
 - **CELLS** — porous ink islands and organic cavities; photos become cellular impressions.
 - **SHARDS** — solid facets and broken mineral mosaics.
 
-Use Material Style in either mode. Enable **Evolve styles with the form** to cycle materials at passage boundaries. Style changes blend while preserving the current geometry, audio state, palette and photo history.
+Choose a **Material family** in either observation mode:
+
+| Family | Materials | Character |
+| --- | --- | --- |
+| Sediment | Strata + Dust | Layers dissolve into particles and condense again |
+| Mineral (default) | Strata + Shards + Dust | Folds fracture into plates, rearrange and settle |
+| Organic | Cells + Dust | Porous masses corrode, disperse and regrow |
+| Full collection | All four | A transition selected for each pair |
+| Custom | Any checked subset | Keep one identity, or build your own sequence |
+
+**Evolve within this family** cycles only the selected materials at form boundaries. Turn it off to make changes manually. A single checked material keeps that identity while its form and musical response continue to evolve. **Move toward** selects a destination; **Next Material** advances through the set.
+
+## Material journeys
+
+Both materials are rendered live throughout a transition, sharing geometry, palette, photo history and percussion. The default passage lasts **6 seconds**, adjustable from **2–14 seconds**, with gentle acceleration and deceleration. New selections queue the latest destination instead of cutting off the current transition. Switching between abstract and image modes uses the same system.
+
+- **Dissolve → Condense:** matter loosens, drifts and gradually gathers into the next surface.
+- **Reshuffle → Rebuild:** small regions slide apart and reorganize into a new material.
+- **Corrode → Regrow:** an irregular erosion front opens one surface and reveals another.
+- **Unthread → Weave:** a rolling, ribbon-like handoff reforms the surface.
+
+**Composed** chooses a route suited to the family or material pair. Start with Mineral / Composed / 6 s, or Organic / Corrode → Regrow / 8 s. Transition settings apply to the next requested passage. Pause Visual freezes a journey; Reset settles on the latest chosen destination. Cell proportions and photo recompositions also blend across form boundaries.
+
+![Reshuffle and rebuild, five stages from the actual renderer](assets/transition-study.png)
 
 ## Controls
 
@@ -51,7 +74,9 @@ Open `research.html` or Artist Field Notes for primary sources, reference photog
 
 ## Validation and limits
 
-Run `node tests/signal.test.cjs` for spectral fallback/demo tests and to generate the PCM fixture, then `node tests/transient.test.cjs` for raw-waveform attacks, overlapped drums, sustained bass and gradual EQ-change rejection. The Playwright CLI scripts use `run-code --filename`. See `docs/V2_VALIDATION.md` for scope and observations.
+Run `node tests/signal.test.cjs` for spectral fallback/demo tests and to generate the PCM fixture, then `node tests/transient.test.cjs` for raw-waveform attacks, overlapped drums, sustained bass and gradual EQ-change rejection. Run `node tests/transitions.test.cjs` for transition timing, queuing and routing. The Playwright CLI scripts use `run-code --filename`. See `docs/V2_VALIDATION.md` for scope and observations.
+
+Transitions use WebGL when available, with a simpler live Canvas fallback. Performance depends on the browser and hardware; rendering two dense materials costs more than holding one. No external graphics library or network service is used.
 
 Band-based estimation is not drum source separation. Snare, kick, vocals and synths can overlap. A physical microphone and your own tracks have not been acoustically calibrated. Browser analysis/render latency varies with hardware and music.
 
@@ -62,6 +87,7 @@ This is a browser prototype, not ESP32 firmware. `docs/DEVELOPMENT_SPEC_ZH.md`, 
 - `index.html` — interface and script entry.
 - `signal.js` — band analysis and silent demo.
 - `transients.js` — raw-waveform transient detector and audio-worklet source.
+- `transitions.js` — material families, queued journeys, GPU compositor and Canvas fallback.
 - `visual.js` — geometry, photo material, audio routing and controls.
 - `research.html` — visual references and design rationale.
 - `serve.cjs` — optional dependency-free localhost server.

@@ -12,6 +12,7 @@ async(page)=>{
   const hits=await page.evaluate(()=>({...counts}));
   if(hits.kick<2)throw new Error('File URL audio did not trigger kick');
   await page.locator('#demo').click();await page.locator('#modeImage').click();
+  await page.waitForFunction(()=>journey.active&&journey.progress>.3);
   const download=page.waitForEvent('download');await page.locator('#export').click();
   await (await download).saveAs('output/playwright/direct-file-export.png');
   await page.locator('#modeField').click();await page.locator('#reset').click();

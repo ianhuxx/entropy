@@ -4,6 +4,7 @@ await page.goto('http://127.0.0.1:8765/');
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.waitForFunction(()=>imageReady&&frame>10);
 await page.locator('#reset').click();
+await page.locator('#styleCycle').uncheck();
 await page.locator('#art').screenshot({path:'output/playwright/01-strata.png'});
 await page.evaluate(()=>{
   window.qaHits=[];
@@ -14,6 +15,8 @@ await page.locator('#audioFile').setInputFiles('output/playwright/percussion-che
 await page.waitForFunction(()=>playerNode && !player.paused);
 if(!await page.evaluate(()=>Boolean(attackNode)))throw new Error('Raw PCM worklet did not initialize');
 await page.evaluate(()=>playerNode.disconnect(audioCtx.destination));
+await page.locator('#materialStyle').selectOption('dust');
+if(!await page.evaluate(()=>journey.active))throw new Error('Audio test did not exercise a live material transition');
 await page.waitForFunction(()=>player.ended,{},{timeout:20000});
 const audio=await page.evaluate(()=>({hits:window.qaHits,clock,sourceType,counts:{...counts}}));
 if(audio.clock<8||audio.sourceType!=='file')throw new Error('Real-audio time did not progress');
@@ -21,5 +24,6 @@ for(const [kind,time] of [['kick',.5],['kick',1.1],['snare',1.7],['snare',2.3],[
   if(!audio.hits.some(e=>e.kind===kind&&Math.abs(e.time-time)<.16))throw new Error('Missing audio hit '+kind+' at '+time+'; '+JSON.stringify(audio));
 }
 
-console.log(JSON.stringify(audio,null,2));
+if(errors.length)throw new Error(errors.join('; '));
+return {...audio,liveMaterialTransition:true,errors};
 }

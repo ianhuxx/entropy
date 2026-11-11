@@ -3,6 +3,8 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.setViewportSize({width:1360,height:1000});
 await page.goto('http://127.0.0.1:8765/');
 await page.waitForFunction(()=>imageReady);
+await page.locator('#styleCycle').uncheck();
+await page.locator('#transitionDuration').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input'));});
 await page.locator('#demo').click();
 await page.locator('#reset').click();
 for(let i=1;i<5;i++){
@@ -16,6 +18,7 @@ await page.waitForTimeout(300);
 if(await page.evaluate(()=>passage)!==before)throw new Error('Hold form drifted');
 await page.locator('#hold').click();
 await page.locator('#modeImage').click();
+await page.waitForFunction(()=>!journey.active&&!journey.pending);
 await page.locator('#art').screenshot({path:'output/playwright/06-image.png'});
 const version=await page.evaluate(()=>photoVersion);
 await page.locator('#next').click();
@@ -36,7 +39,7 @@ await page.setViewportSize({width:390,height:844});
 await page.evaluate(()=>window.scrollTo(0,0));
 await page.screenshot({path:'output/playwright/mobile.png'});
 if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1))throw new Error('Mobile overflow');
-console.log(JSON.stringify({errors,checks:'band PCM attacks, real-audio clock, five forms, hold, photo accumulation, palette, upload, pause, PNG, mobile'},null,2));
 if(errors.length)throw new Error(errors.join('; '));
+return {errors,checks:'five forms, hold, photo accumulation, palette, upload, pause, PNG, mobile'};
 
 }

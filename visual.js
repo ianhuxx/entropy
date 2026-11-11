@@ -1,7 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const W = 360, H = 360, TAU = Math.PI * 2;
-const cvs = $('art'), ctx = cvs.getContext('2d', { alpha: false });
+const cvs = $('art'), displayCtx = cvs.getContext('2d', { alpha: false });
+let ctx=displayCtx;
 const makeCanvas = () => Object.assign(document.createElement('canvas'), { width: W, height: H });
 const feedback = makeCanvas(), fx = feedback.getContext('2d');
 const photo = makeCanvas(), px = photo.getContext('2d', { willReadFrequently: true });
@@ -54,16 +55,55 @@ $('colorMode').onchange=()=>{colorMode=$('colorMode').value;choosePalette(theme)
 $('colorFade').oninput=()=>{colorFade=Number($('colorFade').value);$('colorFadeVal').textContent=colorFade+' s';};
 $('colorNoise').oninput=()=>{colorNoise=Number($('colorNoise').value)/100;$('colorNoiseVal').textContent=$('colorNoise').value;};
 let theme = 'OXIDE', mode = 'field', frame = 0, clock = 0, last = performance.now();
-let materialStyle='strata',cycleStyles=false,styleBlend=1;
-const styleSnapshot=makeCanvas(),styleCtx=styleSnapshot.getContext('2d');
+let materialStyle='strata',cycleStyles=true,styleBlend=1,artFamily='mineral';
+let familyStyles=EntropyTransitions.families.mineral.styles.slice(),transitionMethod='auto',transitionDuration=6;
+const journey=new EntropyTransitions.Journey('field:strata');
+const compositor=new EntropyTransitions.Compositor(W,H);
+const materialA=makeCanvas(),materialB=makeCanvas(),materialACtx=materialA.getContext('2d'),materialBCtx=materialB.getContext('2d');
 const styleNames=['strata','dust','cells','shards'];
 const styleDescriptions={strata:'Fine layered lines, folds and persistent faults.',dust:'A volume of luminous stippled particles; light is carried by density.',cells:'Porous, ink-like islands with dark cavities and granular boundaries.',shards:'Broken mineral plates: solid facets, gaps and displaced mosaics.'};
-function chooseStyle(style){
-  styleCtx.clearRect(0,0,W,H);styleCtx.drawImage(cvs,0,0);styleBlend=paused?1:0;
-  materialStyle=style;$('materialStyle').value=style;$('styleDescription').textContent=styleDescriptions[style];drawFrame();
+function requestMaterial(nextMode,style){
+  if(!familyStyles.includes(style))return;
+  const preferred=EntropyTransitions.families[artFamily]?.route||'auto';
+  journey.request(nextMode+':'+style,{kind:transitionMethod,preferred,duration:transitionDuration});
+  materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;updateJourneyUI();
+}
+function chooseStyle(style){requestMaterial(mode,style);drawFrame();}
+function nextMaterial(){
+  if(familyStyles.length<2)return;
+  const latest=(journey.pending?.to||journey.target).split(':')[1],i=familyStyles.indexOf(latest);
+  requestMaterial(mode,familyStyles[(i+1)%familyStyles.length]);
+}
+function updateJourneyUI(){
+  const active=journey.active;
+  $('materialStyle').value=(journey.pending?.to||journey.target).split(':')[1];
+  $('styleDescription').textContent=styleDescriptions[materialStyle];
+  if(active){const phase=EntropyTransitions.phases[active.kind][Math.min(2,Math.floor(active.p*3))];
+    $('journeyLabel').textContent=active.from.split(':')[1].toUpperCase()+' → '+active.to.split(':')[1].toUpperCase()+' / '+phase;
+  }else $('journeyLabel').textContent=materialStyle.toUpperCase()+' / SETTLED';
+  $('journeyQueue').textContent=journey.pending?'Next: '+journey.pending.to.replace(':',' / ').toUpperCase():paused&&active?'Resume visual to continue':'';
+  $('journeyMeter').style.width=journey.progress*100+'%';
+}
+function syncFamily(){
+  $('familyDescription').textContent=EntropyTransitions.families[artFamily]?.description||'Your own set. Only checked materials take part in the journey.';
+  for(const box of $('materialMembers').querySelectorAll('input'))box.checked=familyStyles.includes(box.value);
+  for(const option of $('materialStyle').options)option.disabled=!familyStyles.includes(option.value);
+  $('nextMaterial').disabled=familyStyles.length<2;
+  const intended=(journey.pending?.to||journey.target).split(':')[1];
+  if(!familyStyles.includes(intended))requestMaterial(mode,familyStyles[0]);
+  updateJourneyUI();
 }
 $('materialStyle').onchange=()=>chooseStyle($('materialStyle').value);
 $('styleCycle').onchange=()=>{cycleStyles=$('styleCycle').checked;};
+$('artFamily').onchange=()=>{artFamily=$('artFamily').value;if(EntropyTransitions.families[artFamily])familyStyles=EntropyTransitions.families[artFamily].styles.slice();syncFamily();};
+for(const box of $('materialMembers').querySelectorAll('input'))box.onchange=()=>{
+  const selected=Array.from($('materialMembers').querySelectorAll('input:checked'),el=>el.value);
+  if(!selected.length){box.checked=true;return;}
+  familyStyles=selected;artFamily='custom';$('artFamily').value='custom';syncFamily();
+};
+$('nextMaterial').onclick=nextMaterial;
+$('transitionMethod').onchange=()=>{transitionMethod=$('transitionMethod').value;};
+$('transitionDuration').oninput=()=>{transitionDuration=Number($('transitionDuration').value);$('transitionDurationVal').textContent=transitionDuration+' s';};
 let paused = false, hold = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sourceType = 'demo', demo = new EntropySignal.Demo();
 const features = { bass: 0, mid: 0, high: 0, loud: 0, stress: 0, entropy: 0, kick: 0, snare: 0, hat: 0 };
@@ -137,7 +177,7 @@ function advancePassage(dt) {
     if (passage >= 1) {
       passage %= 1; epoch++; genome = nextGenome; nextGenome = makeGenome(epoch+1); forcedPassage = false;
       seedMatter(false); if (imageReady) evolvePhoto();
-      if(cycleStyles)chooseStyle(styleNames[(styleNames.indexOf(materialStyle)+1)%styleNames.length]);
+      if(cycleStyles&&!journey.active&&!journey.pending)nextMaterial();
     }
   }
   morph = smooth((passage-.15)/.8);
@@ -145,7 +185,6 @@ function advancePassage(dt) {
 function update(dt) {
   clock += dt; // Wall time continues for file and microphone as well as demo.
   updatePalette(dt);
-  styleBlend=clamp(styleBlend+dt/.8);
   const input = readSignal(dt);
   for (const key of ['bass','mid','high','loud']) {
     const target = clamp(input[key]);
@@ -170,6 +209,7 @@ function update(dt) {
   rdTime += dt;
   while (rdTime > 1/30) { for (let i=0;i<3;i++) rdStep(); rdTime -= 1/30; }
   if (imageReady) { photoTick += dt; if (photoTick > .12) { evolveSurface(); photoTick = 0; } }
+  if(photoPrevious){photoRebuildProgress=clamp(photoRebuildProgress+dt/2.8);if(photoRebuildProgress===1)photoPrevious=null;}
 }
 function shapePoint(g, q, s) {
   const t = clock*.13, a = q*TAU, fold = g.fold, wobble = Math.sin(q*5.2+t*.24)*7;
@@ -238,29 +278,34 @@ function displaced(p, q, s) {
   return {x,y,matter};
 }
 function background() { ctx.fillStyle=rgba(livePalette.bg);ctx.fillRect(0,0,W,H); }
-function drawField(){
-  if(materialStyle==='dust')return drawDust();
-  if(materialStyle==='cells')return drawCells();
-  if(materialStyle==='shards')return drawShards();
+function drawField(style=materialStyle){
+  if(style==='dust')return drawDust();
+  if(style==='cells')return drawCells();
+  if(style==='shards')return drawShards();
   drawStrata();
 }
+const dustPoints=Array.from({length:6700},(_,i)=>({q:hash(i*13+4),s:(hash(i*31+10)-.5)*2,depth:.2+.8*hash(i*3),tint:hash(i+9)}));
 function drawDust(){
-  const pal=paletteNow();
-  for(let i=0;i<6700;i++){
-    const q=hash(i*13+4),s=(hash(i*31+10)-.5)*2;
-    const p=displaced(materialPoint(q,s),q,s),depth=.2+.8*hash(i*3);
+  const pal=paletteNow(),paths=Array.from({length:32},()=>new Path2D());
+  // Batch similar pigment marks into 32 paths. All 6,700 particles retain
+  // their own position and response, without thousands of paint calls.
+  for(let i=0;i<dustPoints.length;i++){
+    const {q,s,depth,tint}=dustPoints[i],p=displaced(materialPoint(q,s),q,s);
     const wander=1.3+features.hat*controls.detail*3;
     p.x+=Math.sin(clock*.17+i)*wander;p.y+=Math.cos(clock*.12+i*.6)*wander;
-    const radius=.35+depth*.65+features.kick*.12;
-    ctx.fillStyle=rgba(hash(i+9)<.04+colorNoise*.17?pal.accent:pal.white,.18+depth*.61);
-    ctx.beginPath();ctx.arc(p.x,p.y,radius,0,TAU);ctx.fill();
+    const bin=Math.min(15,Math.floor((depth-.2)/.8*16)),color=tint<.04+colorNoise*.17?1:0;
+    const radius=.35+depth*.65+features.kick*.12,path=paths[color*16+bin];
+    path.moveTo(p.x+radius,p.y);path.arc(p.x,p.y,radius,0,TAU);
+  }
+  for(let tint=0;tint<2;tint++)for(let bin=0;bin<16;bin++){
+    const depth=.2+.8*(bin+.5)/16;ctx.fillStyle=rgba(tint?pal.accent:pal.white,.18+depth*.61);ctx.fill(paths[tint*16+bin]);
   }
 }
 function drawCells(){
   const pal=paletteNow(),centers=[];
   for(let i=0;i<7;i++){
     const p=materialPoint((i+.5)/7,Math.sin(i*4+clock*.06)*.6);
-    centers.push({...p,r:23+hash(i+genome.seed)*22});
+    centers.push({...p,r:mix(23+hash(i+genome.seed)*22,23+hash(i+nextGenome.seed)*22,morph)});
   }
   for(let y=37;y<318;y+=3)for(let x=19;x<342;x+=3){
     let density=0;
@@ -316,7 +361,7 @@ function drawStrata() {
     ctx.fillRect(p.x,p.y,.65+features.hat*.9,.55);
   }
 }
-let imageReady=false, photoOriginal=null, photoPixels=null, photoTick=0, photoVersion=0;
+let imageReady=false, photoOriginal=null, photoPixels=null, photoTick=0, photoVersion=0,photoPrevious=null,photoRebuildProgress=1;
 const imageOutput=vx.createImageData(W,H);
 function prepareImage(img) {
   px.fillStyle='#090a09';px.fillRect(0,0,W,H);
@@ -327,7 +372,7 @@ function prepareImage(img) {
     const lum=clamp((data.data[k]*.21+data.data[k+1]*.72+data.data[k+2]*.07-14)*1.12,0,255);
     data.data[k]=data.data[k+1]=data.data[k+2]=lum;data.data[k+3]=255;
   }
-  photoOriginal=new Uint8ClampedArray(data.data);photoPixels=data;
+  photoOriginal=new Uint8ClampedArray(data.data);photoPixels=data;photoPrevious=null;photoRebuildProgress=1;
   px.putImageData(data,0,0);imageReady=true;photoVersion++;
 }
 function scarPhoto(power) {
@@ -359,6 +404,9 @@ function evolveSurface() {
   px.putImageData(photoPixels,0,0);
 }
 function evolvePhoto() {
+  const previous=photoPixels.data.slice(),blend=EntropyTransitions.ease(photoRebuildProgress);
+  if(photoPrevious)for(let k=0;k<previous.length;k+=4)previous[k]=previous[k+1]=previous[k+2]=mix(photoPrevious[k],previous[k],blend);
+  photoPrevious=previous;photoRebuildProgress=0;
   // Carry the changed photograph into the next composition as offset, rotated plates.
   nx.fillStyle='#090a09';nx.fillRect(0,0,W,H);
   nx.save();nx.translate(180,180);nx.rotate((hash(epoch+5)-.5)*.32);nx.scale(1.015,1.015);nx.drawImage(photo,-180,-180);nx.restore();
@@ -370,10 +418,10 @@ function evolvePhoto() {
   }
   px.drawImage(photoNext,0,0);photoPixels=px.getImageData(0,0,W,H);photoVersion++;
 }
-function drawImage() {
-  if(!imageReady){drawField();return;}
-  const pal=paletteNow(),base=photoPixels.data,d=imageOutput.data;
-  const amount=Math.sin(morph*Math.PI)*.75, angle=Math.sin(clock*.028)*.13+epoch*.11;
+function preparePhotoFrame() {
+  if(!imageReady)return;
+  const pal=paletteNow(),base=photoPixels.data,d=imageOutput.data,rebuild=EntropyTransitions.ease(photoRebuildProgress);
+  const amount=Math.sin(morph*Math.PI)*.75, angle=Math.sin(clock*.028)*.13+(epoch+morph)*.11;
   const ca=Math.cos(angle),sa=Math.sin(angle),kick=1+kickStrain();
   const type=genome.type;
   for(let y=0;y<H;y++) {
@@ -391,8 +439,9 @@ function drawImage() {
       xx+=shift+Math.sign(y-tearY*H)*features.snare*19+Math.sin(y*.025+clock*.22)*features.stress*8;
       yy+=Math.sin(x*.03+clock*.11)*features.mid*controls.flow*6;
       const sx=Math.round(clamp(xx+180,0,W-1)),sy=Math.round(clamp(yy+180,0,H-1));
-      let value=base[(sy*W+sx)*4];
-      const edge=Math.abs(value-base[(sy*W+Math.min(W-1,sx+1))*4]);
+      const sourceIndex=(sy*W+sx)*4,edgeIndex=(sy*W+Math.min(W-1,sx+1))*4;
+      let value=photoPrevious?mix(photoPrevious[sourceIndex],base[sourceIndex],rebuild):base[sourceIndex];
+      const edge=Math.abs(value-(photoPrevious?mix(photoPrevious[edgeIndex],base[edgeIndex],rebuild):base[edgeIndex]));
       value*=.92+features.kick*.14;
       const tile=(Math.floor(x/6)*13+Math.floor(y/6)*7+Math.floor(clock*.7))%19;
       const ink=clamp(edge/100*controls.detail*(.15+features.hat*.8)+features.snare*.06+colorNoise*(tile>14?.20:.018));
@@ -402,20 +451,23 @@ function drawImage() {
     }
   }
   vx.putImageData(imageOutput,0,0);
-  if(materialStyle==='strata')ctx.drawImage(photoView,0,0);else drawPhotoMaterial(imageOutput.data,pal);
 }
-function drawPhotoMaterial(data,pal){
-  const step=materialStyle==='dust'?3:materialStyle==='cells'?9:10;
+function drawImage(style=materialStyle){
+  if(!imageReady){drawField(style);return;}
+  if(style==='strata')ctx.drawImage(photoView,0,0);else drawPhotoMaterial(imageOutput.data,paletteNow(),style);
+}
+function drawPhotoMaterial(data,pal,style){
+  const step=style==='dust'?3:style==='cells'?9:10;
   for(let y=36;y<319;y+=step)for(let x=18;x<342;x+=step){
     const seed=x*17+y*61,k=(y*W+x)*4;
     const brightness=(data[k]+data[k+1]+data[k+2])/765;
     if(brightness<.055)continue;
     const accent=hash(seed)<colorNoise*.3;
     ctx.fillStyle=accent?rgba(pal.accent,.65):`rgb(${data[k]},${data[k+1]},${data[k+2]})`;
-    if(materialStyle==='dust'){
+    if(style==='dust'){
       const radius=.3+Math.sqrt(brightness)*1.25;
       ctx.beginPath();ctx.arc(x+(hash(seed+7)-.5)*2,y+(hash(seed+3)-.5)*2,radius,0,TAU);ctx.fill();
-    }else if(materialStyle==='cells'){
+    }else if(style==='cells'){
       const radius=1+brightness*5;
       ctx.beginPath();ctx.ellipse(x+(Math.floor(y/step)%2)*3,y,radius,radius*(.6+hash(seed+3)*.55),hash(seed)*Math.PI,0,TAU);ctx.fill();
       if(brightness>.6){ctx.fillStyle=rgba(livePalette.bg,.85);ctx.beginPath();ctx.arc(x,y,radius*.35,0,TAU);ctx.fill();}
@@ -438,16 +490,27 @@ function drawImpacts() {
     ctx.fillRect(p.x,p.y,p.size+(features.hat*3),p.size);
   }
 }
+function renderMaterial(key,target){
+  const [sourceMode,style]=key.split(':');
+  target.clearRect(0,0,W,H);target.save();target.beginPath();target.rect(17,34,W-34,H-76);target.clip();
+  const previous=ctx;ctx=target;
+  try{if(sourceMode==='field')drawField(style);else drawImage(style);}finally{ctx=previous;target.restore();}
+}
 function drawFrame() {
+  ctx=displayCtx;
   background();
   ctx.save();ctx.beginPath();ctx.rect(17,34,W-34,H-76);ctx.clip();
-  if(mode==='field')drawField();else drawImage();
+  const active=journey.active;
+  if((active?[active.from,active.to]:[journey.current]).some(key=>key.startsWith('image:')))preparePhotoFrame();
+  if(active){
+    renderMaterial(active.from,materialACtx);renderMaterial(active.to,materialBCtx);
+    ctx.drawImage(compositor.compose(materialA,materialB,{...active,accent:livePalette.accent}),0,0);
+  }else{renderMaterial(journey.current,materialACtx);ctx.drawImage(materialA,0,0);}
   if(controls.memory>.05) {
     ctx.save();ctx.globalAlpha=controls.memory*.13;ctx.globalCompositeOperation='screen';
     ctx.drawImage(feedback,-.4,-.25);ctx.restore();
   }
   drawImpacts();ctx.restore();fx.clearRect(0,0,W,H);fx.drawImage(cvs,0,0);
-  if(styleBlend<1){ctx.save();ctx.globalAlpha=1-smooth(styleBlend);ctx.drawImage(styleSnapshot,0,0);ctx.restore();}
   const pal=paletteNow();ctx.strokeStyle=rgba(pal.white,.19);ctx.lineWidth=.5;ctx.strokeRect(14.5,16.5,W-29,H-39);
   ctx.fillStyle=rgba(pal.white,.48);ctx.font='8px monospace';ctx.textAlign='left';ctx.fillText('EN / '+String(epoch+1).padStart(3,'0'),22,29);
   ctx.textAlign='right';ctx.fillText(shapes[genome.type],W-23,29);ctx.textAlign='left';
@@ -456,6 +519,7 @@ function drawFrame() {
   ctx.textAlign='right';ctx.fillText(clock.toFixed(1).padStart(6,'0'),W-23,H-31);ctx.textAlign='left';
 }
 function updateUI() {
+  updateJourneyUI();
   $('frameTag').textContent=`${paused?'PAUSED':hold?'FORM HELD':'LIVING'} / ${String(epoch+1).padStart(3,'0')}`;
   for(const key of ['bass','mid','high'])$(key+'Meter').style.width=(features[key]*100)+'%';
   for(const key of ['kick','snare','hat']) {const el=$(key+'Hit');el.classList.toggle('hit',features[key]>.15);el.querySelector('b').textContent=String(counts[key]).padStart(3,'0');}
@@ -463,8 +527,8 @@ function updateUI() {
   $('epochNext').textContent='→ '+shapes[nextGenome.type];$('epochMeter').style.width=passage*100+'%';
 }
 function loop(t) {
-  const dt=clamp((t-last)/1000,.001,.05);last=t;
-  if(!paused&&!document.hidden){frame++;update(dt);drawFrame();if(frame%4===0)updateUI();}
+  const elapsed=clamp((t-last)/1000,.001,.15),dt=Math.min(.05,elapsed);last=t;
+  if(!paused&&!document.hidden){frame++;update(dt);journey.tick(elapsed);materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();if(frame%4===0)updateUI();}
   requestAnimationFrame(loop);
 }
 function resetMaterial() {
@@ -473,14 +537,15 @@ function resetMaterial() {
   for(const k of Object.keys(features))features[k]=0;
   for(const k of Object.keys(counts))counts[k]=0;
   if(photoOriginal){photoPixels=px.createImageData(W,H);photoPixels.data.set(photoOriginal);px.putImageData(photoPixels,0,0);photoVersion=0;}
-  resetSignal();drawFrame();updateUI();
+  const intended=(journey.pending?.to||journey.target).split(':')[1];materialStyle=familyStyles.includes(intended)?intended:familyStyles[0];
+  photoPrevious=null;photoRebuildProgress=1;journey.reset(mode+':'+materialStyle);styleBlend=1;resetSignal();drawFrame();updateUI();
 }
 function modeSet(value) {
   mode=value;$('modeField').classList.toggle('active',mode==='field');$('modeImage').classList.toggle('active',mode==='image');
   $('modeField').setAttribute('aria-pressed',mode==='field');$('modeImage').setAttribute('aria-pressed',mode==='image');
   $('artTitle').textContent=mode==='field'?'FIELD / LIVING TOPOLOGY':'IMAGE / ACCUMULATED MEMORY';
   $('artText').textContent=mode==='field'?'A layered specimen opens, folds, fractures, and reforms. Each drum leaves a different trace.':'Your photograph becomes new material: sorted, displaced, and recomposed across successive passages.';
-  fx.clearRect(0,0,W,H);drawFrame();
+  requestMaterial(mode,(journey.pending?.to||journey.target).split(':')[1]);drawFrame();
 }
 function renderPalettes() {
   $('palettes').replaceChildren();
@@ -596,7 +661,7 @@ $('export').onclick=()=>{
 };
 window.addEventListener('pagehide',()=>{stopMic();if(player.dataset.blob)URL.revokeObjectURL(player.dataset.blob);});
 document.addEventListener('visibilitychange',()=>{last=performance.now();resetSignal();});
-renderPalettes();modeSet('field');
+renderPalettes();syncFamily();modeSet('field');
 if(hold){$('hold').setAttribute('aria-pressed','true');$('hold').textContent='RESUME EVOLUTION';controls.punch=.35;$('punch').value=35;$('punchVal').textContent=35;}
 const sample=new Image();sample.onload=()=>{if(!photoWasUploaded)prepareImage(sample);};sample.src=window.ENTROPY_SAMPLE_IMAGE||'assets/study_flower.jpg';
 updateUI();requestAnimationFrame(loop);
