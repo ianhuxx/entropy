@@ -22,23 +22,27 @@ for (const id of ['stress', 'erosion', 'memory', 'response', 'punch', 'detail', 
 const palettes = {
   OXIDE: { bg: '#090a09', white: [220,216,200], mid: [114,118,112], accent: [207,77,38] },
   ISOTOPE: { bg: '#07100e', white: [194,210,197], mid: [64,98,86], accent: [194,230,82] },
-  ULTRAVIOLET: { bg: '#0d0b15', white: [206,193,217], mid: [98,75,118], accent: [225,105,69] }
+  ULTRAVIOLET: { bg: '#0d0b15', white: [206,193,217], mid: [98,75,118], accent: [225,105,69] },
+  PRISMATIC: { bg: '#070b0e', white: [222,224,231], mid: [38,121,140], accent: [235,91,165] },
+  PHOSPHOR: { bg: '#070b09', white: [208,230,218], mid: [49,116,91], accent: [144,237,126] }
 };
 const paletteNames=Object.keys(palettes);
 const rgbHex=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const copyPalette=p=>({bg:typeof p.bg==='string'?rgbHex(p.bg):p.bg.slice(),white:p.white.slice(),mid:p.mid.slice(),accent:p.accent.slice()});
 let livePalette=copyPalette(palettes.OXIDE),paletteFrom=copyPalette(palettes.OXIDE),paletteTarget=copyPalette(palettes.OXIDE);
-let paletteProgress=1,colorMode='fixed',colorFade=6,colorNoise=.12,colorDriftTime=0;
+let paletteProgress=1,colorMode='fixed',colorFade=6,colorNoise=.12,colorDriftTime=0,monochromeMix=0,monochromeFrom=0;
+let spectralSpread=.28,photoSourceColor=0;
 function destinationPalette(name){
   const p=copyPalette(palettes[name]);
   if(colorMode==='mono')for(const key of ['bg','white','mid','accent']){const c=p[key],l=c[0]*.21+c[1]*.72+c[2]*.07;p[key]=[l,l,l];}
   return p;
 }
 function choosePalette(name){
-  theme=name;paletteFrom=copyPalette(livePalette);paletteTarget=destinationPalette(name);paletteProgress=0;colorDriftTime=0;renderPalettes();
+  theme=name;paletteFrom=copyPalette(livePalette);paletteTarget=destinationPalette(name);paletteProgress=0;monochromeFrom=monochromeMix;colorDriftTime=0;renderPalettes();
 }
 function updatePalette(dt){
   paletteProgress=clamp(paletteProgress+dt/colorFade);const blend=smooth(paletteProgress);
+  monochromeMix=mix(monochromeFrom,colorMode==='mono'?1:0,blend);
   for(const key of ['bg','white','mid','accent'])livePalette[key]=paletteFrom[key].map((v,i)=>mix(v,paletteTarget[key][i],blend));
   if(colorMode==='drift'){
     colorDriftTime+=dt;if(colorDriftTime>colorFade+18)choosePalette(paletteNames[(paletteNames.indexOf(theme)+1)%paletteNames.length]);
@@ -54,14 +58,21 @@ function pigment(p,index){
 $('colorMode').onchange=()=>{colorMode=$('colorMode').value;choosePalette(theme);};
 $('colorFade').oninput=()=>{colorFade=Number($('colorFade').value);$('colorFadeVal').textContent=colorFade+' s';};
 $('colorNoise').oninput=()=>{colorNoise=Number($('colorNoise').value)/100;$('colorNoiseVal').textContent=$('colorNoise').value;};
+$('spectralSpread').oninput=()=>{spectralSpread=Number($('spectralSpread').value)/100;$('spectralSpreadVal').textContent=$('spectralSpread').value;};
+$('photoSourceColor').oninput=()=>{photoSourceColor=Number($('photoSourceColor').value)/100;$('photoSourceColorVal').textContent=$('photoSourceColor').value;};
 let theme = 'OXIDE', mode = 'field', frame = 0, clock = 0, last = performance.now();
 let materialStyle='strata',cycleStyles=true,styleBlend=1,artFamily='mineral';
 let familyStyles=EntropyTransitions.families.mineral.styles.slice(),transitionMethod='auto',transitionDuration=6;
 const journey=new EntropyTransitions.Journey('field:strata');
 const compositor=new EntropyTransitions.Compositor(W,H);
+const materialEngine=new EntropyMaterials.Renderer(W,H);
 const materialA=makeCanvas(),materialB=makeCanvas(),materialACtx=materialA.getContext('2d'),materialBCtx=materialB.getContext('2d');
-const styleNames=['strata','dust','cells','shards'];
-const styleDescriptions={strata:'Fine layered lines, folds and persistent faults.',dust:'A volume of luminous stippled particles; light is carried by density.',cells:'Porous, ink-like islands with dark cavities and granular boundaries.',shards:'Broken mineral plates: solid facets, gaps and displaced mosaics.'};
+const styleNames=['strata','dust','cells','shards',...EntropyMaterials.names];
+const styleDescriptions={strata:'Fine layered lines, folds and persistent faults.',dust:'A volume of luminous stippled particles; light is carried by density.',cells:'Porous, ink-like islands with dark cavities and granular boundaries.',shards:'Broken mineral plates: solid facets, gaps and displaced mosaics.',...Object.fromEntries(Object.entries(EntropyMaterials.catalog).map(([key,item])=>[key,item.description]))};
+for(const [key,item] of Object.entries(EntropyMaterials.catalog)){
+  $('materialStyle').add(new Option(item.label,key));
+  const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=key;label.append(input,document.createTextNode(' '+key[0].toUpperCase()+key.slice(1)));$('materialMembers').append(label);
+}
 function requestMaterial(nextMode,style){
   if(!familyStyles.includes(style))return;
   const preferred=EntropyTransitions.families[artFamily]?.route||'auto';
@@ -101,7 +112,7 @@ for(const box of $('materialMembers').querySelectorAll('input'))box.onchange=()=
   if(!selected.length){box.checked=true;return;}
   familyStyles=selected;artFamily='custom';$('artFamily').value='custom';syncFamily();
 };
-$('nextMaterial').onclick=nextMaterial;
+$('nextMaterial').onclick=()=>{markStudyCustom();nextMaterial();};
 $('transitionMethod').onchange=()=>{transitionMethod=$('transitionMethod').value;};
 $('transitionDuration').oninput=()=>{transitionDuration=Number($('transitionDuration').value);$('transitionDurationVal').textContent=transitionDuration+' s';};
 let paused = false, hold = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,7 +289,11 @@ function displaced(p, q, s) {
   return {x,y,matter};
 }
 function background() { ctx.fillStyle=rgba(livePalette.bg);ctx.fillRect(0,0,W,H); }
+function drawExpanded(style,image=null){
+  return materialEngine.render(style,ctx,{image,clock,epoch,morph,formA:genome.type,formB:nextGenome.type,features,palette:paletteNow(),strain:kickStrain(),tear:tearY,spread:spectralSpread,mono:monochromeMix,point:materialPoint,displace:displaced});
+}
 function drawField(style=materialStyle){
+  if(drawExpanded(style))return;
   if(style==='dust')return drawDust();
   if(style==='cells')return drawCells();
   if(style==='shards')return drawShards();
@@ -363,16 +378,14 @@ function drawStrata() {
 }
 let imageReady=false, photoOriginal=null, photoPixels=null, photoTick=0, photoVersion=0,photoPrevious=null,photoRebuildProgress=1;
 const imageOutput=vx.createImageData(W,H);
-function prepareImage(img) {
+function prepareImage(img,blendFromCurrent=false) {
+  let previous=null;
+  if(blendFromCurrent&&photoPixels){previous=photoPixels.data.slice();if(photoPrevious){const t=EntropyTransitions.ease(photoRebuildProgress);for(let k=0;k<previous.length;k++)if(k%4!==3)previous[k]=mix(photoPrevious[k],previous[k],t);}}
   px.fillStyle='#090a09';px.fillRect(0,0,W,H);
   const scale=Math.max(W/img.width,H/img.height),w=img.width*scale,h=img.height*scale;
   px.drawImage(img,(W-w)/2,(H-h)/2,w,h);
   const data=px.getImageData(0,0,W,H);
-  for(let k=0;k<data.data.length;k+=4) {
-    const lum=clamp((data.data[k]*.21+data.data[k+1]*.72+data.data[k+2]*.07-14)*1.12,0,255);
-    data.data[k]=data.data[k+1]=data.data[k+2]=lum;data.data[k+3]=255;
-  }
-  photoOriginal=new Uint8ClampedArray(data.data);photoPixels=data;photoPrevious=null;photoRebuildProgress=1;
+  photoOriginal=new Uint8ClampedArray(data.data);photoPixels=data;photoPrevious=previous;photoRebuildProgress=previous?0:1;
   px.putImageData(data,0,0);imageReady=true;photoVersion++;
 }
 function scarPhoto(power) {
@@ -390,13 +403,13 @@ function evolveSurface() {
   let start=-1;
   const pixelIndex=i=>(vertical?i*W+line:line*W+i)*4;
   for(let i=0;i<=W;i++) {
-    const value=i<W?data[pixelIndex(i)]:0;
+    const at=i<W?pixelIndex(i):0,value=i<W?data[at]*.21+data[at+1]*.72+data[at+2]*.07:0;
     if(value>low&&value<high) {if(start<0)start=i;}
     else if(start>=0) {
       if(i-start>3) {
-        const values=[];for(let k=start;k<i;k++)values.push(data[pixelIndex(k)]);
-        values.sort((a,b)=>epoch%3===0?b-a:a-b);
-        for(let k=start;k<i;k++){const at=pixelIndex(k);data[at]=data[at+1]=data[at+2]=values[k-start];}
+        const values=[];for(let k=start;k<i;k++){const at=pixelIndex(k);values.push([data[at],data[at+1],data[at+2]]);}
+        const lum=c=>c[0]*.21+c[1]*.72+c[2]*.07;values.sort((a,b)=>(lum(a)-lum(b))*(epoch%3===0?-1:1));
+        for(let k=start;k<i;k++){const at=pixelIndex(k);for(let c=0;c<3;c++)data[at+c]=values[k-start][c];}
       }
       start=-1;
     }
@@ -405,7 +418,7 @@ function evolveSurface() {
 }
 function evolvePhoto() {
   const previous=photoPixels.data.slice(),blend=EntropyTransitions.ease(photoRebuildProgress);
-  if(photoPrevious)for(let k=0;k<previous.length;k+=4)previous[k]=previous[k+1]=previous[k+2]=mix(photoPrevious[k],previous[k],blend);
+  if(photoPrevious)for(let k=0;k<previous.length;k++)if(k%4!==3)previous[k]=mix(photoPrevious[k],previous[k],blend);
   photoPrevious=previous;photoRebuildProgress=0;
   // Carry the changed photograph into the next composition as offset, rotated plates.
   nx.fillStyle='#090a09';nx.fillRect(0,0,W,H);
@@ -440,13 +453,17 @@ function preparePhotoFrame() {
       yy+=Math.sin(x*.03+clock*.11)*features.mid*controls.flow*6;
       const sx=Math.round(clamp(xx+180,0,W-1)),sy=Math.round(clamp(yy+180,0,H-1));
       const sourceIndex=(sy*W+sx)*4,edgeIndex=(sy*W+Math.min(W-1,sx+1))*4;
-      let value=photoPrevious?mix(photoPrevious[sourceIndex],base[sourceIndex],rebuild):base[sourceIndex];
-      const edge=Math.abs(value-(photoPrevious?mix(photoPrevious[edgeIndex],base[edgeIndex],rebuild):base[edgeIndex]));
+      let red=base[sourceIndex],green=base[sourceIndex+1],blue=base[sourceIndex+2];
+      let edgeValue=base[edgeIndex]*.21+base[edgeIndex+1]*.72+base[edgeIndex+2]*.07;
+      if(photoPrevious){red=mix(photoPrevious[sourceIndex],red,rebuild);green=mix(photoPrevious[sourceIndex+1],green,rebuild);blue=mix(photoPrevious[sourceIndex+2],blue,rebuild);edgeValue=mix(photoPrevious[edgeIndex]*.21+photoPrevious[edgeIndex+1]*.72+photoPrevious[edgeIndex+2]*.07,edgeValue,rebuild);}
+      let value=clamp((red*.21+green*.72+blue*.07-14)*1.12,0,255);
+      const edge=Math.abs(value-clamp((edgeValue-14)*1.12,0,255));
       value*=.92+features.kick*.14;
       const tile=(Math.floor(x/6)*13+Math.floor(y/6)*7+Math.floor(clock*.7))%19;
       const ink=clamp(edge/100*controls.detail*(.15+features.hat*.8)+features.snare*.06+colorNoise*(tile>14?.20:.018));
       const k=(y*W+x)*4;
-      for(let c=0;c<3;c++)d[k+c]=clamp(value*pal.white[c]/255*(1-ink)+pal.accent[c]*ink,0,255);
+      const retain=photoSourceColor*(1-monochromeMix);
+      for(let c=0;c<3;c++)d[k+c]=clamp(mix(value*pal.white[c]/255*(1-ink)+pal.accent[c]*ink,(c===0?red:c===1?green:blue)*(1+features.kick*.1),retain),0,255);
       d[k+3]=255;
     }
   }
@@ -454,6 +471,7 @@ function preparePhotoFrame() {
 }
 function drawImage(style=materialStyle){
   if(!imageReady){drawField(style);return;}
+  if(drawExpanded(style,photoView))return;
   if(style==='strata')ctx.drawImage(photoView,0,0);else drawPhotoMaterial(imageOutput.data,paletteNow(),style);
 }
 function drawPhotoMaterial(data,pal,style){
@@ -513,7 +531,7 @@ function drawFrame() {
   drawImpacts();ctx.restore();fx.clearRect(0,0,W,H);fx.drawImage(cvs,0,0);
   const pal=paletteNow();ctx.strokeStyle=rgba(pal.white,.19);ctx.lineWidth=.5;ctx.strokeRect(14.5,16.5,W-29,H-39);
   ctx.fillStyle=rgba(pal.white,.48);ctx.font='8px monospace';ctx.textAlign='left';ctx.fillText('EN / '+String(epoch+1).padStart(3,'0'),22,29);
-  ctx.textAlign='right';ctx.fillText(shapes[genome.type],W-23,29);ctx.textAlign='left';
+  ctx.textAlign='right';ctx.fillText(materialStyle.toUpperCase()+' / '+shapes[genome.type],W-23,29);ctx.textAlign='left';
   ctx.fillStyle=rgba(pal.accent,.8);ctx.fillRect(22,H-34,12+passage*45,1.2);
   ctx.fillStyle=rgba(pal.white,.42);ctx.font='7px monospace';ctx.fillText('MATERIAL IN TRANSIT',84,H-31);
   ctx.textAlign='right';ctx.fillText(clock.toFixed(1).padStart(6,'0'),W-23,H-31);ctx.textAlign='left';
@@ -538,7 +556,7 @@ function resetMaterial() {
   for(const k of Object.keys(counts))counts[k]=0;
   if(photoOriginal){photoPixels=px.createImageData(W,H);photoPixels.data.set(photoOriginal);px.putImageData(photoPixels,0,0);photoVersion=0;}
   const intended=(journey.pending?.to||journey.target).split(':')[1];materialStyle=familyStyles.includes(intended)?intended:familyStyles[0];
-  photoPrevious=null;photoRebuildProgress=1;journey.reset(mode+':'+materialStyle);styleBlend=1;resetSignal();drawFrame();updateUI();
+  photoPrevious=null;photoRebuildProgress=1;photoTick=0;journey.reset(mode+':'+materialStyle);styleBlend=1;resetSignal();drawFrame();updateUI();
 }
 function modeSet(value) {
   mode=value;$('modeField').classList.toggle('active',mode==='field');$('modeImage').classList.toggle('active',mode==='image');
@@ -558,6 +576,45 @@ function renderPalettes() {
 let audioCtx, analyser, detector, bins, timeData, playerNode, micNode, micStream;
 let attackNode=null,attackReady=null,attackQueue=[],attackGeneration=0;
 let sourceRequest=0, photoRequest=0, photoWasUploaded=false;
+let currentAsset='botanical',studySerial=0;
+const library=[{id:'botanical',name:'Botanical',description:'The original botanical study.',url:window.ENTROPY_SAMPLE_IMAGE},...(window.ENTROPY_LIBRARY||[])];
+const studies={
+  original:{family:'mineral',style:'strata',mode:'field',palette:'OXIDE',color:'fixed',spread:28,retain:0,transition:'auto',note:'The original layered specimen, with a curated mineral cycle.'},
+  discharge:{family:'discharge',style:'arc',mode:'field',palette:'PHOSPHOR',color:'mono',spread:18,retain:0,transition:'reshuffle',note:'Electrical faults, charged cores and scan fragments. Try the snare and kick buttons.'},
+  afterimage:{family:'spectral',style:'echo',mode:'image',asset:'fossil-mask',palette:'OXIDE',color:'mono',spread:18,retain:0,transition:'weave',note:'A mineral mask erodes into drifting double exposures and signal traces.'},
+  negative:{family:'geology',style:'relief',mode:'image',asset:'prism-terrain',palette:'OXIDE',color:'mono',spread:0,retain:0,transition:'corrode',note:'Frosted terraces and grain turn the terrain into an etched mineral negative.'},
+  prismatic:{family:'geology',style:'prism',mode:'image',asset:'prism-terrain',palette:'PRISMATIC',color:'fixed',spread:72,retain:62,transition:'coalesce',note:'Reflective folds, spectral bands and dark ravines, retaining the source pigments.'}
+};
+function markStudyCustom(){studySerial++;$('artStudy').value='custom';$('studyDescription').textContent='Your own combination of source, material, family and color.';}
+function updateLibrarySelection(){for(const button of $('sourceLibrary').children)button.setAttribute('aria-pressed',button.dataset.asset===currentAsset);}
+function loadLibraryAsset(id,enterImage=true){
+  const asset=library.find(a=>a.id===id);if(!asset)return Promise.resolve(false);
+  const request=++photoRequest;
+  return new Promise(resolve=>{const img=new Image();
+    img.onload=()=>{if(request!==photoRequest){resolve(false);return;}photoWasUploaded=false;currentAsset=id;prepareImage(img,imageReady);updateLibrarySelection();$('photoMessage').textContent=asset.name+' · '+asset.description;if(enterImage)modeSet('image');resolve(true);};
+    img.onerror=()=>{if(request===photoRequest)$('photoMessage').textContent='Could not load this study · previous image retained';resolve(false);};img.src=asset.url;
+  });
+}
+async function applyStudy(id){
+  if(!Object.hasOwn(studies,id))return;const spec=studies[id],request=++studySerial;
+  $('artStudy').value=id;$('studyDescription').textContent=spec.note;
+  if(spec.asset){if(!await loadLibraryAsset(spec.asset,false)||request!==studySerial)return;}
+  else if(imageReady)photoRequest++; // Supersede pending choices, but let the first source finish loading.
+  artFamily=spec.family;familyStyles=EntropyTransitions.families[artFamily].styles.slice();$('artFamily').value=artFamily;
+  transitionMethod=spec.transition;$('transitionMethod').value=transitionMethod;
+  spectralSpread=spec.spread/100;$('spectralSpread').value=spec.spread;$('spectralSpreadVal').textContent=spec.spread;
+  photoSourceColor=spec.retain/100;$('photoSourceColor').value=spec.retain;$('photoSourceColorVal').textContent=spec.retain;
+  colorMode=spec.color;$('colorMode').value=colorMode;choosePalette(spec.palette);
+  requestMaterial(spec.mode,spec.style);modeSet(spec.mode);syncFamily();
+}
+for(const asset of library){
+  const button=document.createElement('button');button.className='source-card';button.dataset.asset=asset.id;button.setAttribute('aria-label','Load '+asset.name);
+  const img=new Image();img.src=asset.url;img.alt=asset.name;const label=document.createElement('span');label.textContent=asset.name.toUpperCase();button.append(img,label);
+  button.onclick=()=>{markStudyCustom();loadLibraryAsset(asset.id);};$('sourceLibrary').append(button);
+}
+$('artStudy').onchange=()=>{$('artStudy').value==='custom'?markStudyCustom():applyStudy($('artStudy').value);};
+for(const id of ['artFamily','materialMembers','materialStyle','transitionMethod','colorMode','spectralSpread','photoSourceColor','palettes'])$(id).addEventListener(id==='palettes'?'click':'change',markStudyCustom);
+updateLibrarySelection();
 const player=$('player');
 function resetSignal(){demo=new EntropySignal.Demo();if(detector)detector.reset();attackQueue=[];attackGeneration++;if(attackNode)attackNode.port.postMessage({type:'reset',generation:attackGeneration});}
 function readSignal(dt) {
@@ -646,11 +703,12 @@ player.addEventListener('ended',()=>{$('sourceMessage').textContent='Playback fi
 player.addEventListener('error',()=>{if(sourceType==='file')selectSource('none','Audio format unavailable · choose another file or Demo');});
 $('photoFile').onchange=function(){
   const file=this.files[0];this.value='';if(!file)return;
+  markStudyCustom();
   const request=++photoRequest,url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{URL.revokeObjectURL(url);if(request!==photoRequest)return;photoWasUploaded=true;prepareImage(img);resetMaterial();modeSet('image');$('photoMessage').textContent=file.name+' · evolves locally in your browser';};
+  img.onload=()=>{URL.revokeObjectURL(url);if(request!==photoRequest)return;photoWasUploaded=true;currentAsset='uploaded';prepareImage(img,imageReady);updateLibrarySelection();modeSet('image');$('photoMessage').textContent=file.name+' · evolves locally in your browser';};
   img.onerror=()=>{URL.revokeObjectURL(url);if(request===photoRequest)$('photoMessage').textContent='Unsupported image · previous image retained';};img.src=url;
 };
-$('modeField').onclick=()=>modeSet('field');$('modeImage').onclick=()=>modeSet('image');
+$('modeField').onclick=()=>{markStudyCustom();modeSet('field');};$('modeImage').onclick=()=>{markStudyCustom();modeSet('image');};
 $('next').onclick=()=>{forcedPassage=true;passage=Math.max(passage,.16);};
 $('hold').onclick=()=>{hold=!hold;forcedPassage=false;$('hold').setAttribute('aria-pressed',hold);$('hold').textContent=hold?'RESUME EVOLUTION':'HOLD FORM';updateUI();};
 $('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'RESUME VISUAL':'PAUSE VISUAL';if(!paused)resetSignal();updateUI();};
@@ -663,5 +721,5 @@ window.addEventListener('pagehide',()=>{stopMic();if(player.dataset.blob)URL.rev
 document.addEventListener('visibilitychange',()=>{last=performance.now();resetSignal();});
 renderPalettes();syncFamily();modeSet('field');
 if(hold){$('hold').setAttribute('aria-pressed','true');$('hold').textContent='RESUME EVOLUTION';controls.punch=.35;$('punch').value=35;$('punchVal').textContent=35;}
-const sample=new Image();sample.onload=()=>{if(!photoWasUploaded)prepareImage(sample);};sample.src=window.ENTROPY_SAMPLE_IMAGE||'assets/study_flower.jpg';
+loadLibraryAsset('botanical',false).then(()=>{const initialStudy=new URLSearchParams(location.search).get('study');if(initialStudy&&Object.hasOwn(studies,initialStudy)&&studySerial===0)applyStudy(initialStudy);});
 updateUI();requestAnimationFrame(loop);

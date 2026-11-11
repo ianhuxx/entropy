@@ -9,12 +9,18 @@
     sediment:{name:'SEDIMENT',styles:['strata','dust'],description:'Layered matter loosens into dust, then condenses into a new surface.',route:'coalesce'},
     mineral:{name:'MINERAL',styles:['strata','shards','dust'],description:'Folds fracture into mineral plates, rearrange, then settle as sediment.',route:'auto'},
     organic:{name:'ORGANIC',styles:['cells','dust'],description:'Porous cells erode into particulate matter and gradually grow back.',route:'corrode'},
-    complete:{name:'FULL COLLECTION',styles:['strata','dust','cells','shards'],description:'All four materials, connected by a transition chosen for each pair.',route:'auto'}
+    discharge:{name:'DISCHARGE',styles:['arc','raster','shards'],description:'Electrical fractures resolve into scan registers and broken plates.',route:'reshuffle'},
+    spectral:{name:'SPECTRAL',styles:['echo','raster','prism'],description:'Afterimages become signal traces, then gather into iridescent folds.',route:'weave'},
+    geology:{name:'GEOLOGY',styles:['relief','prism','dust'],description:'Etched mineral negatives open into reflective terrain and eroded dust.',route:'corrode'},
+    complete:{name:'FULL COLLECTION',styles:['strata','dust','cells','shards','arc','raster','echo','relief','prism'],description:'All nine materials, connected by a transition chosen for each pair.',route:'auto'}
   };
   const phases={coalesce:['LOOSEN','DRIFT','CONDENSE'],reshuffle:['UNBIND','RESHUFFLE','REBUILD'],corrode:['ETCH','CORRODE','REGROW'],weave:['UNTHREAD','REFORM','WEAVE']};
   function routeFor(from,to,requested='auto',preferred='auto'){
     if(phases[requested])return requested;if(phases[preferred])return preferred;
     from=from.split(':').pop();to=to.split(':').pop();
+    if([from,to].some(s=>s==='echo'||s==='relief'))return 'corrode';
+    if([from,to].includes('arc'))return 'reshuffle';
+    if([from,to].includes('raster'))return 'weave';
     if(from==='cells'||to==='cells')return 'corrode';
     if(from==='dust'||to==='dust')return 'coalesce';
     if(from==='shards'||to==='shards')return 'reshuffle';return 'weave';

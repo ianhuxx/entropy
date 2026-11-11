@@ -1,8 +1,8 @@
-# ENTROPY / Living Matter v2.2
+# ENTROPY / Living Matter v2.3
 
 An audio-reactive visual instrument with charcoal, bone-white and oxide material palettes. Updated 11 November 2026.
 
-![Entropy material studies](assets/style-strip.png)
+![Entropy new material studies](assets/new-material-studies.png)
 
 ## Open
 
@@ -20,6 +20,10 @@ Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server listens only on this 
 
 ## Changes
 
+- Five new materials from the supplied visual references: electrical **Arc**, scan-line **Raster**, eroded **Echo**, etched **Relief** and iridescent **Prism**. Every material works with procedural forms and photographs, responds to percussion and participates in smooth material transitions.
+- Original **Fossil Mask** and **Prism Terrain** source artworks join the botanical study. Switch sources in the local library or upload your own; source changes dissolve instead of resetting the scene. Full-resolution originals and generation prompts are in `assets/sources/`.
+- Four new starting studies set a coherent material family, image source and palette: **Discharge**, **Afterimage**, **Negative** and **Prismatic**. The original direction remains available. Presets never change the audio input.
+- **Prismatic** and **Phosphor** palettes, **Spectral color spread**, and **Original image color** controls. Photographic RGB is retained through sorting and recomposition; monochrome overrides both the original pigments and spectral effects.
 - Two independent audio paths: slow FFT/EQ levels shape the material; a raw-waveform AudioWorklet detects attacks on the audio thread. Sustained bass and gradual EQ changes do not use the impact envelope. A labeled spectral fallback supports browsers without AudioWorklet.
 - Kick contracts then rebounds; snare sharply shears opposing parts of the material; hats emit short edge fragments. Attack events are queued between animation frames, not randomly discarded.
 - The animation clock now advances during local-file and microphone playback, fixing the v1 demo-only clock.
@@ -34,6 +38,11 @@ Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server listens only on this 
 - **DUST** — stippled particle volumes; photos become a variable-density print.
 - **CELLS** — porous ink islands and organic cavities; photos become cellular impressions.
 - **SHARDS** — solid facets and broken mineral mosaics.
+- **ARC** — fractured plates, charged cores and branching sparks.
+- **RASTER** — luminous registers, scan lines and spectral displacement.
+- **ECHO** — eroded masses, double exposures and falling pigment.
+- **RELIEF** — frosted mineral negatives, terraces and grain.
+- **PRISM** — shaded folds, interference pigments and metallic highlights.
 
 Choose a **Material family** in either observation mode:
 
@@ -42,7 +51,10 @@ Choose a **Material family** in either observation mode:
 | Sediment | Strata + Dust | Layers dissolve into particles and condense again |
 | Mineral (default) | Strata + Shards + Dust | Folds fracture into plates, rearrange and settle |
 | Organic | Cells + Dust | Porous masses corrode, disperse and regrow |
-| Full collection | All four | A transition selected for each pair |
+| Discharge | Arc + Raster + Shards | Electrical fractures become signal traces and plates |
+| Spectral | Echo + Raster + Prism | Afterimages resolve into traces and interference folds |
+| Geology | Relief + Prism + Dust | Etched terrain becomes reflective matter and sediment |
+| Full collection | All nine | A transition selected for each pair |
 | Custom | Any checked subset | Keep one identity, or build your own sequence |
 
 **Evolve within this family** cycles only the selected materials at form boundaries. Turn it off to make changes manually. A single checked material keeps that identity while its form and musical response continue to evolve. **Move toward** selects a destination; **Next Material** advances through the set.
@@ -64,7 +76,9 @@ Both materials are rendered live throughout a transition, sharing geometry, pale
 
 Start with Impact **80**, Detail **70**, Transient sensitivity **65**, EQ Influence **40**, Evolution **55**. Impact controls the physical strike; sensitivity changes attack detection; EQ Influence controls slower motion independently. The silent KICK / SNARE / TICK buttons let you audition the three visual responses. Hold Form freezes composition while audio still moves it. Pause Visual freezes the display; playback continues. Next Form blends toward the next specimen in about 2–3 seconds. Reset restores the source photo and first form without rewinding playback or changing color preferences.
 
-Palette behavior starts at **Keep selected palette**. **Slow palette drift** cycles through the three original color worlds, resting between transitions. **Monochrome** removes chroma while retaining material contrast. Palette Transition sets the blend duration; Chromatic Grain introduces restrained accent variation inside the existing palette.
+Palette behavior starts at **Keep selected palette**. **Slow palette drift** cycles through all five color worlds, resting between transitions. **Monochrome** removes chroma while retaining material contrast. Palette Transition sets the blend duration; Chromatic Grain introduces restrained accent variation inside the existing palette. Spectral Color Spread introduces interference colors in Arc, Raster and Prism; zero retains the selected palette. Original Image Color blends the source pigments into image mode. Both respect monochrome.
+
+Use **Start from a study → Prismatic** to try the colored terrain, **Afterimage** for the mask, **Negative** for etched terrain, or **Discharge** for an abstract electrical field. Presets set starting values; subsequent adjustments switch the label to Custom. Source thumbnails change only the image and observation mode. Reset restores the currently selected original image.
 
 A default demo passage takes roughly 40 seconds; morphing starts earlier within it. Music energy changes this duration. This is not an exact beat/bar tracker or AI image generator: it uses a five-form procedural vocabulary with changing parameters.
 
@@ -76,7 +90,7 @@ Open `research.html` or Artist Field Notes for primary sources, reference photog
 
 Run `node tests/signal.test.cjs` for spectral fallback/demo tests and to generate the PCM fixture, then `node tests/transient.test.cjs` for raw-waveform attacks, overlapped drums, sustained bass and gradual EQ-change rejection. Run `node tests/transitions.test.cjs` for transition timing, queuing and routing. The Playwright CLI scripts use `run-code --filename`. See `docs/V2_VALIDATION.md` for scope and observations.
 
-Transitions use WebGL when available, with a simpler live Canvas fallback. Performance depends on the browser and hardware; rendering two dense materials costs more than holding one. No external graphics library or network service is used.
+Transitions and the five new materials use WebGL when available, with a simpler live Canvas fallback. Performance depends on the browser and hardware; rendering two dense materials costs more than holding one. No external graphics library or network service is used at runtime. The two new bundled sources were created with the built-in image-generation tool; image generation is not part of the running instrument.
 
 Band-based estimation is not drum source separation. Snare, kick, vocals and synths can overlap. A physical microphone and your own tracks have not been acoustically calibrated. Browser analysis/render latency varies with hardware and music.
 
@@ -88,6 +102,10 @@ This is a browser prototype, not ESP32 firmware. `docs/DEVELOPMENT_SPEC_ZH.md`, 
 - `signal.js` — band analysis and silent demo.
 - `transients.js` — raw-waveform transient detector and audio-worklet source.
 - `transitions.js` — material families, queued journeys, GPU compositor and Canvas fallback.
+- `materials.js` — five new procedural/image effects and their Canvas fallbacks.
+- `assets/sources/` — two original generated PNGs, compact runtime JPEGs and exact prompts.
+- `assets/library.js` — compact source images embedded for direct-from-disk use.
+- `tools/embed-assets.cjs` — rebuild the offline library after updating source assets.
 - `visual.js` — geometry, photo material, audio routing and controls.
 - `research.html` — visual references and design rationale.
 - `serve.cjs` — optional dependency-free localhost server.

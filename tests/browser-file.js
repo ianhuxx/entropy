@@ -16,6 +16,12 @@ async(page)=>{
   const download=page.waitForEvent('download');await page.locator('#export').click();
   await (await download).saveAs('output/playwright/direct-file-export.png');
   await page.locator('#modeField').click();await page.locator('#reset').click();
+  await page.locator('#artStudy').selectOption('prismatic');
+  await page.waitForFunction(()=>currentAsset==='prism-terrain'&&materialStyle==='prism'&&!journey.active&&photoRebuildProgress===1);
+  if(!await page.evaluate(()=>!!materialEngine.gl&&!materialEngine.error))throw new Error('Offline material shader failed');
+  const prismDownload=page.waitForEvent('download');await page.locator('#export').click();await (await prismDownload).saveAs('output/playwright/offline-prism.png');
+  await page.locator('#sourceLibrary [data-asset="fossil-mask"]').click();await page.waitForFunction(()=>currentAsset==='fossil-mask'&&photoRebuildProgress===1);
+  if(!await page.locator('#sourceLibrary img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)))throw new Error('Offline library thumbnail failed');
   await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'output/playwright/desktop-final.png'});
-  return {directFile:true,pngExport:true,...mode,hits};
+  return {directFile:true,pngExport:true,offlineLibrary:true,prismExport:true,...mode,hits};
 }

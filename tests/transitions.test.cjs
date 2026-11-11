@@ -8,6 +8,8 @@ j.tick(4);assert.equal(j.current,'field:dust');assert.equal(j.active,null);j.tic
 j.tick(3);assert.equal(j.current,'image:shards');assert.equal(j.progress,1);j.reset('field:strata');assert.equal(j.pending,null);
 assert.equal(routeFor('field:cells','image:dust'),'corrode');assert.equal(routeFor('field:strata','field:shards'),'reshuffle');assert.equal(routeFor('field:strata','field:dust'),'coalesce');assert.equal(routeFor('field:strata','field:dust','weave'),'weave');
 for(const family of Object.values(families))assert.ok(family.styles.length>=2&&new Set(family.styles).size===family.styles.length);
+assert.equal(families.complete.styles.length,9);assert.deepEqual(families.spectral.styles,['echo','raster','prism']);
+assert.equal(routeFor('field:arc','image:prism'),'reshuffle');assert.equal(routeFor('image:raster','field:prism'),'weave');assert.equal(routeFor('field:relief','image:dust'),'corrode');
 for(const kind of ['corrode','weave'])for(const field of [0,.2,.5,.8,1]){
   assert.equal(reveal(0,field,kind),0);assert.equal(reveal(1,field,kind),1);
   let last=0;for(let p=0;p<=1;p+=.001){const value=reveal(p,field,kind);assert.ok(value>=last&&value<=1);last=value;}

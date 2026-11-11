@@ -1,5 +1,28 @@
 # v2 implementation and validation
 
+## Entropy 2.3 revision — expanded visual library
+
+The user's nine supplied images were treated as visual references. The new code translates electrical fractures, scan registers, afterimages, frosted relief and interference pigments into five original effects: Arc, Raster, Echo, Relief and Prism. Each supports both a procedural field and a photograph, bringing the material collection to nine. Three additional families constrain cycling: Discharge, Spectral and Geology. Existing materials and transitions remain available.
+
+Two original source images, Fossil Mask and Prism Terrain, were generated with the built-in `image_gen` tool. Full-resolution PNGs and exact prompts are saved in `assets/sources/`. Compact 720×720 JPEG copies reduce the embedded library to 343,298 bytes. Reference image pixels and watermarks were not incorporated into the source library. The running instrument never calls an image-generation service.
+
+Photographic RGB now survives image loading, pixel sorting, scars and recomposition. Original Image Color controls how much of it enters the chosen palette. Spectral Color Spread controls interference colors in Arc, Raster and Prism. Monochrome fades out both sources of chroma along with the palette. New source selections and uploads blend from the currently visible source, while Reset restores the latest selected original. The two new palettes are Prismatic and Phosphor.
+
+Completed revision checks:
+
+- All ten new material/observation-mode combinations rendered nonempty, distinct output and responded to isolated kick and snare events with EQ motion disabled. Their output changed with time. The GPU shaders compiled without errors in the tested Chrome environment.
+- Artwork pixels stayed grayscale in monochrome, including with source color and spectral spread enabled. Frame-label LCD text antialiasing was excluded from that pixel check.
+- All ten Canvas fallback combinations rendered nonempty output. The fallback is deliberately simpler than the GPU effects; it is not visually identical.
+- All four new study presets reached the correct material, family, observation mode, image source and monochrome state through the normal controls.
+- Rapid source selection retained the latest image, uploads cleared the library selection, Reset restored the selected source, and the interface fit a 390 px viewport.
+- Transition unit checks passed for the expanded nine-material catalog, new families and pair-aware routes. Source/image processing and shader syntax checks passed.
+- The real AudioWorklet fixture passed while transitioning from Arc to Raster: all eight expected isolated/quiet attacks were detected within the 160 ms acceptance window. Observed offsets were about 20–31 ms in this run, not a hardware-independent latency guarantee. The visual clock continued through the whole ten-second fixture.
+- Photo passage-boundary output remained continuous after RGB preservation. Pause, mode-change queuing, Reset, single-material hold and transition compositor fallback checks passed again.
+- All eight original material/mode combinations and automatic cycling passed their regression check, for eighteen verified combinations overall. All thirteen local images and four new study links in the field notes loaded, and that page fit the mobile viewport.
+- Direct-from-disk Chrome passed raw AudioWorklet playback, local library thumbnails, both new source selections, the Prism shader and PNG export during a transition and after applying Prismatic. No server is required for the tested offline workflow.
+
+`tests/browser-material-library.js` covers the new effects, source controls, presets and fallback. `tests/capture-material-library.js` produces actual renderer images and the contact sheet in `assets/new-material-studies.png`. `tests/pack-sources.js` creates compact copies without altering the full-resolution originals; `node tools/embed-assets.cjs` rebuilds the offline bundle. Performance and image character depend on source texture, browser graphics support and hardware.
+
 ## Entropy 2.2 revision — material continuity
 
 The former 0.8-second frozen-source crossfade is replaced by a queued transition controller and two live material renderers. Geometry, palette, percussion and photo history remain shared. Default duration is 6 seconds, adjustable to 2–14 seconds. Quintic easing settles both ends; newer requests update one pending destination instead of interrupting the active movement. A short rest separates queued passages. Mode switches preserve the latest requested material.

@@ -1,0 +1,14 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "date": "2026-11-11",
+  "assets": [
+    {
+      "id": "fossil-mask",
+      "prompt": "Use case: stylized-concept. Asset type: original square source image for an audio-reactive art instrument called Entropy. Create an anonymous archaeological mask-like mineral shell, NOT a real person and not a recognizable character: a hollow asymmetrical head-shaped ceramic/stone relic, broad pale eroded planes, deep black cavities, a narrow broken neck dissolving into soot and vertical graphite drips. It should feel like a corrupted archival scan, with understated horizontal scanline ghosts, fine silver grain, subtle doubled contours and rich black negative space. Charcoal, cold ivory and a very restrained blue-grey sheen. Centered sculptural composition, the relic fills about 75% of the square, isolated against near-black. Fine tactile details but strong readable masses when reduced to 360x360. Gallery-quality experimental digital mixed media. Original composition; no text, no letters, no watermark, no frame, no logo, no gore, no rainbow overlay. One complete artwork, not a sheet or a collage of separate panels."
+    },
+    {
+      "id": "prism-terrain",
+      "prompt": "Use case: stylized-concept. Asset type: original square source image for an audio-reactive art instrument called Entropy. Create an abstract landscape of impossible folded mineral membranes rising from deep black voids: eroded cliffs and ridges that look simultaneously like fractured obsidian, flowing silk and a corrupted geological scan. One asymmetrical sculptural formation with a deep central ravine, fine striations falling vertically like long-exposure data, sharp luminous ridge edges, broad contrasting dark planes. Iridescent interference pigments: petrol cyan, turquoise, restrained hot magenta, soft coral and pale silver; color arranged in bands following the folds, not uniform rainbow stripes. Sophisticated experimental digital artwork, tactile and spatial rather than decorative gradients. Dark upper negative space about 20 percent, lower folds richly detailed. Strong silhouette and readable relief at 360x360. Original composition; no people, no text, no watermark, no logo, no frame. One complete square artwork, not a sheet or multiple panels."
+    }
+  ]
+}
