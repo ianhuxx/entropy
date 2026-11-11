@@ -1,0 +1,13 @@
+archive/
+output/
+.playwright-cli/
+node_modules/
+*.zip
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+assets/preview_*.png

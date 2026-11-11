@@ -1,0 +1,72 @@
+# ENTROPY / Living Matter v2.1
+
+An audio-reactive visual instrument with charcoal, bone-white and oxide material palettes. Updated 11 November 2026.
+
+![Entropy material studies](assets/style-strip.png)
+
+## Open
+
+Double-click `index.html`. The silent 126 BPM demo starts immediately. Load a local audio file to drive the artwork with music, or upload a photo for IMAGE / DECAY. Processing stays in your browser.
+
+The bundled image is embedded in `assets/study.js`, so image processing and PNG export also work directly from disk. No packages, build, account or internet connection are required for the instrument.
+
+For microphone access, use localhost if your browser refuses permission on a file URL:
+
+```powershell
+node serve.cjs
+```
+
+Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server listens only on this computer's loopback interface. Select another port with the `ENTROPY_PORT` environment variable.
+
+## Changes
+
+- Two independent audio paths: slow FFT/EQ levels shape the material; a raw-waveform AudioWorklet detects attacks on the audio thread. Sustained bass and gradual EQ changes do not use the impact envelope. A labeled spectral fallback supports browsers without AudioWorklet.
+- Kick contracts then rebounds; snare sharply shears opposing parts of the material; hats emit short edge fragments. Attack events are queued between animation frames, not randomly discarded.
+- The animation clock now advances during local-file and microphone playback, fixing the v1 demo-only clock.
+- Five connected forms evolve: STRATA → APERTURE → RIFT → BRAID → ARCHIPELAGO. Later cycles vary fold proportions and orientation. The reaction-diffusion substrate receives audio deposits and affects geometry.
+- Photo mode maintains a working image. Actual thresholded segment sorting, persistent scars and recomposed plates carry changed pixels forward.
+- Separate percussion impact, fine-detail and evolution controls; form hold, next-form transition, pause and per-band event counters.
+- Fixed palette, slow automatic palette drift or true monochrome; adjustable 1–16 second color transitions and chromatic grain. Clicking a palette blends toward it instead of snapping.
+
+## Material styles
+
+- **STRATA** — the original layered linework.
+- **DUST** — stippled particle volumes; photos become a variable-density print.
+- **CELLS** — porous ink islands and organic cavities; photos become cellular impressions.
+- **SHARDS** — solid facets and broken mineral mosaics.
+
+Use Material Style in either mode. Enable **Evolve styles with the form** to cycle materials at passage boundaries. Style changes blend while preserving the current geometry, audio state, palette and photo history.
+
+## Controls
+
+Start with Impact **80**, Detail **70**, Transient sensitivity **65**, EQ Influence **40**, Evolution **55**. Impact controls the physical strike; sensitivity changes attack detection; EQ Influence controls slower motion independently. The silent KICK / SNARE / TICK buttons let you audition the three visual responses. Hold Form freezes composition while audio still moves it. Pause Visual freezes the display; playback continues. Next Form blends toward the next specimen in about 2–3 seconds. Reset restores the source photo and first form without rewinding playback or changing color preferences.
+
+Palette behavior starts at **Keep selected palette**. **Slow palette drift** cycles through the three original color worlds, resting between transitions. **Monochrome** removes chroma while retaining material contrast. Palette Transition sets the blend duration; Chromatic Grain introduces restrained accent variation inside the existing palette.
+
+A default demo passage takes roughly 40 seconds; morphing starts earlier within it. Music energy changes this duration. This is not an exact beat/bar tracker or AI image generator: it uses a five-form procedural vocabulary with changing parameters.
+
+## Research
+
+Open `research.html` or Artist Field Notes for primary sources, reference photographs, design interpretations and actual v2 renders. References include Ryoji Ikeda's *test pattern*, Ryoichi Kurokawa's *unfold*, Kim Asendorf's *ASDFPixelSort*, and Memo Akten's *Simple Harmonic Motion*, Casey Reas' *Atomism* / *MicroImage*, and LIA's *Volatile Structures*. The two reference photographs load from the artists' websites; the instrument itself has no remote dependencies. Their artwork is not used as generative output.
+
+## Validation and limits
+
+Run `node tests/signal.test.cjs` for spectral fallback/demo tests and to generate the PCM fixture, then `node tests/transient.test.cjs` for raw-waveform attacks, overlapped drums, sustained bass and gradual EQ-change rejection. The Playwright CLI scripts use `run-code --filename`. See `docs/V2_VALIDATION.md` for scope and observations.
+
+Band-based estimation is not drum source separation. Snare, kick, vocals and synths can overlap. A physical microphone and your own tracks have not been acoustically calibrated. Browser analysis/render latency varies with hardware and music.
+
+This is a browser prototype, not ESP32 firmware. `docs/DEVELOPMENT_SPEC_ZH.md`, `docs/BOM_CNY.csv` and `firmware/README.md` are preserved v1 planning material; their prices, hardware assumptions and proposed algorithms are not newly verified. The untouched original is kept locally in `archive/sonic_relic_v1` and excluded from the shared repository.
+
+## Files
+
+- `index.html` — interface and script entry.
+- `signal.js` — band analysis and silent demo.
+- `transients.js` — raw-waveform transient detector and audio-worklet source.
+- `visual.js` — geometry, photo material, audio routing and controls.
+- `research.html` — visual references and design rationale.
+- `serve.cjs` — optional dependency-free localhost server.
+- `tests/` — detector and browser checks.
+
+## Sharing this private repository
+
+Invite a GitHub collaborator from the repository Settings → Collaborators page. After accepting, they can clone the project or choose Code → Download ZIP, extract it, and open `index.html`. A private repository link alone does not grant access. This project is not automatically published as a website.

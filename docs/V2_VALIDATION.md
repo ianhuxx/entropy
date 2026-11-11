@@ -1,0 +1,43 @@
+# v2 implementation and validation
+
+## Entropy 2.1 revision
+
+The active project was renamed Entropy, including the interface, documentation, audio-worklet names, export filenames and local folder. The original archive remains unchanged in the ignored local archive directory.
+
+Four material renderers are available in both abstract and photographic modes: STRATA, DUST, CELLS and SHARDS. Material selection crossfades, and optional automatic cycling changes material at form boundaries. Browser checks passed all eight mode/style combinations, nonempty rendered output, automatic cycling and mobile width. Node detector tests and the real-browser raw-waveform audio test also passed after the rename. Previews in `assets/style-*.png` and `assets/photo-style-*.png` are actual renderer captures.
+
+## Scope
+
+The requested changes were stronger percussion/detail response and visual evolution while preserving the existing direction. The pasted historical conversation was treated as reference, not new instructions to produce firmware, manufacture PCBs or publish a website. The archive was extracted under Desktop/Entropy; v1 was left unchanged and v2 was built separately.
+
+## Root causes addressed
+
+The original animation clock advanced only inside the demo branch. Actual audio used averaged byte spectra, analyser smoothing of 0.42, one global onset cooldown of 185 ms, and a probabilistic gate that discarded some triggers. The envelope helper compared the target with a time constant instead of the current envelope. Field composition was mostly a fixed oblique sheet. Image mode sampled the original cached photo every frame.
+
+The final v2 separates the paths. Slow EQ motion comes from spectral levels. Percussion comes from raw PCM in an AudioWorklet, independent of rendering: filtered low (35–170 Hz), body (170–950 Hz), snap (800–4500 Hz) and air (4500–14000 Hz) envelopes are compared with their slower baselines. About 12 ms of attack shape is collected before classifying an event. Kick/snare/detail cooldowns are 105/75/38 ms. Independent events are queued to the renderer, preserving fast attacks between frames. Absolute gates and spectral-dominance heuristics reject silence and reduce band leakage. The classifications are approximate, not stem separation.
+
+Where AudioWorklet is unavailable, a visibly labeled fallback uses positive spectral changes with adaptive thresholds. It is less independent of rendering. `signal.js` supplies the EQ levels, fallback and silent demo; `transients.js` contains the shared waveform detector used by the worklet and tests.
+
+Continuous EQ controls use 220 ms attack and 700 ms release, with a separate EQ Influence knob. Impact envelopes use 130/65/40 ms decay. Kick contracts for 25 ms then rebounds over about 105 ms; snare applies opposite lateral displacement above and below a fault. These are parameters, not measured end-to-end latency.
+
+## Checks completed
+
+- JavaScript syntax checks for the detector, renderer and server.
+- Detector tests: digital silence; one onset per isolated band pulse; quiet attacks; steady energy without repeated onsets; 12 hats spaced 62.5 ms apart; demo ghost notes.
+- Raw-PCM detector tests: isolated and quiet attacks detected within 65 ms; all 24 hats in the dense mixed section; snare attacks overlapping kicks; sustained 58 Hz bass without repeated impulses; gradual bass-to-noise EQ crossfade without post-start impulses. Fixture detections were typically about 15 ms after onset before rendering.
+- Chrome audio-file test: generated 48 kHz PCM passed through an HTML audio element and real AnalyserNode. Expected isolated and quiet kick, snare and hat events were detected within a 160 ms acceptance window. Observed isolated offsets were typically tens of milliseconds in this local test, not a general latency guarantee.
+- A mixed section with 24 hats spaced 125 ms apart was used to tune threshold recovery. The revised detector caught all 24 in a checked run. Snare tails can also produce detail events; counts are not a transcription.
+- Real-audio animation time continued, including after playback ended.
+- All five forms rendered; Next Form transitioned; Hold Form kept passage fixed while audio animation continued.
+- Image loaded; a later passage incremented the working-image version; upload switched modes; Reset restored the cached source.
+- Direct-from-disk Chrome test passed with the raw PCM AudioWorklet active, local file playback and PNG export. The worklet is embedded as a data module; a server is not required for this tested path.
+- Palettes, visual pause, PNG export and a 390 px viewport passed browser checks. No application JavaScript errors occurred in the completed visual run.
+- Palette interpolation, exact target colors, fixed-palette behavior, slow drift, true grayscale monochrome and adjustable chromatic grain passed browser checks. Separate kick and snare impulses produced clearly different rendered pixels even with EQ Influence at zero.
+
+Development evidence is in `output/playwright`; selected renders are copied to `assets/v2-*.png`. Regenerate the PCM fixture with the Node test before browser-audio checks. The test URLs require the optional server.
+
+## Remaining validation
+
+A physical microphone, representative full music tracks, long unattended sessions and ESP32 hardware remain untested. The vocabulary has five evolving topologies with parameter variation, not unlimited semantic novelty. Photos change only in browser memory; the original disk file is untouched and Reset restores the cached original. Repeated changes can become strongly abstract.
+
+The browser artwork remains 360×360. No claim is made that the full renderer fits an ESP32 memory, timing or display budget without adaptation. No electrical design, manufacturing verification, BOM repricing or firmware compilation was performed.
