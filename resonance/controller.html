@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESONANCE · Audience instrument</title><link rel="stylesheet" href="/resonance/controller.css"></head>
+<body><main><header><b>ENTROPY</b><span>RESONANCE / LIVE</span></header>
+<form id="join"><h1>Join the room</h1><p>Your gestures shape the projection. No audio or video is recorded. Leave at any time.</p>
+<label>Room code<input id="code" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="off"></label>
+<button>Join instrument ↗</button></form>
+<section id="instrument" hidden><div class="identity"><h1>Mark <i id="tag">··</i></h1><output id="connection">Connecting</output></div>
+<p>Hold and drag to shape the music’s motion. Release to let it settle.</p>
+<div id="pad" tabindex="0" aria-label="Position pad. Arrow keys move. Hold Space to activate.">
+<div id="trail"></div><div id="cursor"></div><span id="padTag"></span></div>
+<div class="bands" aria-label="Spectral tuning"><button data-band="low" aria-pressed="true">━ LOW</button>
+<button data-band="mid" aria-pressed="false">┄ MID</button><button data-band="high" aria-pressed="false">┈ HIGH</button></div>
+<div class="readout"><output id="applied">Waiting for stage</output><meter id="gain" min="0" max="1" value="0" aria-label="Applied musical response"></meter></div>
+<footer><button id="locate">Locate me</button><button id="leave">Leave room</button></footer></section>
+<p role="status" id="notice"></p></main><script src="/resonance/controller.js"></script></body></html>

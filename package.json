@@ -1,0 +1,12 @@
+{
+  "name": "entropy-resonance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node resonance-server.cjs",
+    "live": "node resonance-server.cjs --lan",
+    "test": "node tests/signal.test.cjs && node tests/transient.test.cjs && node tests/transitions.test.cjs && node --test tests/resonance-*.test.cjs"
+  },
+  "engines": {"node": ">=22"},
+  "dependencies": {"qrcode-generator": "2.0.4", "ws": "^8.18.3"}
+}

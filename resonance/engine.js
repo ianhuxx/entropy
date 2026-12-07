@@ -23,7 +23,8 @@
     step(dt, frame) {
       for (const n of this.nodes.values()) {
         n.gate += ((n.active ? .7 : 0)-n.gate) * -Math.expm1(-dt/.07);
-        n.cue = n.active ? 1 : Math.max(0,n.cue-dt/.45);
+        n.locating=Math.max(0,(n.locating||0)-dt);
+        n.cue = n.active || n.locating>0 ? 1 : Math.max(0,n.cue-dt/.45);
         n.label=Math.max(0,(n.label||0)-dt);
         n.attack *= Math.exp(-dt/.11);
         const allowed=n.active && this.enabled && (!this.focus || this.focus===n.id);
