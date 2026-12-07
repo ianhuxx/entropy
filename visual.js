@@ -203,6 +203,7 @@ function update(dt) {
     const tau = target > features[key] ? .22 : .7;
     features[key] += (target - features[key]) * (1 - Math.exp(-dt/tau));
   }
+  window.resonance?.update(dt, input, features, performance.now());
   for (const kind of ['kick','snare','hat']) {
     features[kind] *= Math.exp(-dt / ({kick:.13,snare:.065,hat:.04}[kind]));
     if(!input.hits)trigger(kind, input.events[kind]);

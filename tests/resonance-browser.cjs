@@ -37,6 +37,10 @@ async function main() {
       fs.writeFileSync('docs/resonance/' + name + '.png', Buffer.from(bytes,'base64'));
     };
     if (step === 'baseline') await capture('baseline');
+    if (step === 'audio') {
+      assert.match(await page.locator('#liveMeter').textContent(), /Manual.*EQ/);
+      await page.locator('#livePanel').screenshot({path:'output/playwright/resonance-audio.png'});
+    }
     // STEP CHECKS
     assert.deepEqual(errors, []);
     console.log('Browser check passed:', step, browser.version());
