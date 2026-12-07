@@ -5,6 +5,8 @@ if (window.resonance) {
   live.panel.insertAdjacentHTML('beforeend', `<fieldset><legend>Local resonator</legend>
     <select id="liveBand" aria-label="Local tuning"><option>low</option><option>mid</option><option>high</option></select>
     <small>Drag the stage, or focus it and use arrows + Space.</small></fieldset>`);
+  live.panel.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="duetPartner"> Hold second local source</label>`);
+  $('duetPartner').onchange=e=>engine.input('L2',{x:.61,y:.46,tuning:'mid',active:e.target.checked});
   const surface = document.createElement('canvas');
   surface.id='liveSurface'; surface.width=640; surface.height=360; surface.tabIndex=0;
   surface.setAttribute('aria-label','Local resonator pad. Use arrows to move, hold Space to excite.');

@@ -55,6 +55,17 @@ async function main() {
       assert.equal(await page.evaluate(()=>resonance.engine.nodes.get('L1').gain),0);
       await surfaceCapture('silence');
     }
+    if (step === 'wave' || step === 'dry') {
+      await page.evaluate(step => {
+        const e=resonance.engine; if(step==='dry') e.memory=0;
+        e.input('L1',{x:.38,y:.53,tuning:'low',active:true});
+        e.input('L2',{x:.58,y:.49,tuning:'mid',active:true});
+        advance(100);
+        e.nodes.get('L1').label=e.nodes.get('L2').label=1;drawFrame();
+      },step);
+      await surfaceCapture(step==='wave'?'duet':'duet-dry');
+      assert.ok(await page.evaluate(()=>resonance.engine.wave.peak)>.05);
+    }
     // STEP CHECKS
     assert.deepEqual(errors, []);
     console.log('Browser check passed:', step, browser.version());
