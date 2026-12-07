@@ -41,6 +41,20 @@ async function main() {
       assert.match(await page.locator('#liveMeter').textContent(), /Manual.*EQ/);
       await page.locator('#livePanel').screenshot({path:'output/playwright/resonance-audio.png'});
     }
+    const surfaceCapture = async name => {
+      const data = await page.locator('#liveSurface').evaluate(el => el.toDataURL().split(',')[1]);
+      fs.writeFileSync('docs/resonance/'+name+'.png', Buffer.from(data,'base64'));
+    };
+    if (step === 'local') {
+      await page.evaluate(() => {
+        resonance.engine.input('L1',{x:.41,y:.52,active:true,tuning:'low'});
+        advance(38);
+      });
+      await surfaceCapture('single');
+      await page.evaluate(() => {sourceType='none';advance(2);});
+      assert.equal(await page.evaluate(()=>resonance.engine.nodes.get('L1').gain),0);
+      await surfaceCapture('silence');
+    }
     // STEP CHECKS
     assert.deepEqual(errors, []);
     console.log('Browser check passed:', step, browser.version());

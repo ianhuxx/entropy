@@ -1,0 +1,9 @@
+.resonance .canvas-wrap {aspect-ratio:16/9}
+.resonance #art {display:none}
+#liveSurface {touch-action:none;cursor:crosshair}
+#livePanel {display:grid;gap:12px}
+#livePanel h2 {font:normal 38px/1 Georgia,serif;margin:0}
+#livePanel input[type=number] {box-sizing:border-box;width:5em;height:30px;color:inherit;background:#20211f;border:1px solid #464742;padding:4px}
+#livePanel output,#livePanel small {font:11px/1.5 monospace;color:#b5b3a8}
+#livePanel fieldset {border:1px solid #383935;display:grid;gap:8px;padding:12px}
+#livePanel legend {font:10px monospace;text-transform:uppercase;letter-spacing:.12em}

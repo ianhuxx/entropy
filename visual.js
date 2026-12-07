@@ -357,6 +357,7 @@ function drawStrata() {
     ctx.beginPath(); let previous=null;
     for(let i=0;i<=144;i++) {
       const q=i/144, p=displaced(materialPoint(q,s),q,s);
+      window.resonance?.engine?.bend(p);
       const split=genome.type===4&&morph<.5&&i%48===0;
     const erosion=controls.erosion*features.high*controls.flow;
       const gap=hash(j*331+i*.2+Math.floor(clock*2))>1-erosion*.10 && Math.abs(s)>.4;
@@ -536,6 +537,7 @@ function drawFrame() {
   ctx.fillStyle=rgba(pal.accent,.8);ctx.fillRect(22,H-34,12+passage*45,1.2);
   ctx.fillStyle=rgba(pal.white,.42);ctx.font='7px monospace';ctx.fillText('MATERIAL IN TRANSIT',84,H-31);
   ctx.textAlign='right';ctx.fillText(clock.toFixed(1).padStart(6,'0'),W-23,H-31);ctx.textAlign='left';
+  window.resonance?.present?.();
 }
 function updateUI() {
   updateJourneyUI();
