@@ -11,6 +11,7 @@
       this.wave = new Wave(); this.memory=1.1; this.music=1; this.crowd=1; this.coupling=1;
       this.running=false; this.focus=''; }
     input(id, state) {
+      if (this.frozen && state.active) return this.nodes.get(id);
       if (!Number.isFinite(state.x) || !Number.isFinite(state.y) || !Object.hasOwn(bands,state.tuning)) return;
       const n = this.nodes.get(id) || {id,gate:0,gain:0,cue:0,attack:0};
       if (!n.kernel || n.x!==unit(state.x) || n.y!==unit(state.y) || n.tuning!==state.tuning)
@@ -52,14 +53,6 @@
       this.wave.clear();this.running=false;
       for(const n of this.nodes.values()){n.attack=0;n.impulse=0;n.gain=0;}
     }
-    bend(p) {
-      if (!this.enabled || !this.running || !this.crowd) return;
-      const x=(p.x-view.x)/view.w, y=(p.y-view.y)/view.h;
-      const q=this.wave.sample(x,y);
-      const wake=this.wave.sample(x,y,this.wave.wake);
-      p.y+=13*Math.tanh(q*.45*this.coupling)+wake*2.8;
-      p.x+=4*Math.tanh(q*.38*this.coupling);
-    }
     etch(ctx,palette) {
       if (!this.running || !this.crowd) return;
       // Sparse secondary strata reveal a wave even in the specimen's negative space.
@@ -78,7 +71,7 @@
       }
     }
     draw(ctx, palette) {
-      if (!this.enabled) return;
+      if (!this.enabled || !this.crowd) return;
       ctx.save();
       this.etch(ctx,palette);
       for (const n of this.nodes.values()) {

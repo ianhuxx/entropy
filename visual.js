@@ -193,7 +193,7 @@ function advancePassage(dt) {
   }
   morph = smooth((passage-.15)/.8);
 }
-function update(dt) {
+function update(dt, elapsed = dt) {
   clock += dt; // Wall time continues for file and microphone as well as demo.
   updatePalette(dt);
   const input = readSignal(dt);
@@ -203,7 +203,7 @@ function update(dt) {
     const tau = target > features[key] ? .22 : .7;
     features[key] += (target - features[key]) * (1 - Math.exp(-dt/tau));
   }
-  window.resonance?.update(dt, input, features, performance.now());
+  window.resonance?.update(elapsed, input, features, performance.now());
   for (const kind of ['kick','snare','hat']) {
     features[kind] *= Math.exp(-dt / ({kick:.13,snare:.065,hat:.04}[kind]));
     if(!input.hits)trigger(kind, input.events[kind]);
@@ -357,7 +357,6 @@ function drawStrata() {
     ctx.beginPath(); let previous=null;
     for(let i=0;i<=144;i++) {
       const q=i/144, p=displaced(materialPoint(q,s),q,s);
-      window.resonance?.engine?.bend(p);
       const split=genome.type===4&&morph<.5&&i%48===0;
     const erosion=controls.erosion*features.high*controls.flow;
       const gap=hash(j*331+i*.2+Math.floor(clock*2))>1-erosion*.10 && Math.abs(s)>.4;
@@ -549,7 +548,7 @@ function updateUI() {
 }
 function loop(t) {
   const elapsed=clamp((t-last)/1000,.001,.15),dt=Math.min(.05,elapsed);last=t;
-  if(!paused&&!document.hidden){frame++;update(dt);journey.tick(elapsed);materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();if(frame%4===0)updateUI();}
+  if(!paused&&!document.hidden){const start=window.resonance?performance.now():0;frame++;update(dt,window.resonance?Math.max(dt,(t-(window.resonance.lastRAF??t))/1000):dt);if(window.resonance)window.resonance.lastRAF=t;journey.tick(elapsed);materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();if(frame%4===0)updateUI();window.resonance?.didRender?.(start);}
   requestAnimationFrame(loop);
 }
 function resetMaterial() {

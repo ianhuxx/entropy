@@ -14,6 +14,7 @@ if (window.resonance) {
   live.present=()=> {
     const ctx=surface.getContext('2d');
     ctx.drawImage(cvs,view.x,view.y,view.w,view.h,0,0,surface.width,surface.height);
+    live.renderPatch?.(ctx,view);
     ctx.save(); ctx.scale(surface.width/view.w,surface.height/view.h); ctx.translate(-view.x,-view.y);
     engine.draw(ctx,livePalette); ctx.restore();
   };

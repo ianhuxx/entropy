@@ -17,7 +17,7 @@ function createRoom({lan=false,port=8766,cap=16}={}) {
   for(const name of ['index.html','signal.js','transients.js','transitions.js','materials.js','visual.js','research.html',
       'assets/study.js','assets/library.js','assets/study_flower.jpg','assets/sources/fossil-mask-runtime.jpg','assets/sources/prism-terrain-runtime.jpg',
       'resonance/live.css','resonance/audio.js','resonance/engine.js','resonance/wave.js','resonance/studio.js','resonance/local.js',
-      'resonance/stage-network.js','resonance/operator.js','resonance/controller.html','resonance/controller.js','resonance/controller.css'])
+      'resonance/stage-network.js','resonance/operator.js','resonance/artist.js','resonance/artist-patch.js','resonance/controller.html','resonance/controller.js','resonance/controller.css'])
     assets.set('/'+name,name);
   assets.set('/','index.html');assets.set('/join','resonance/controller.html');
   let stage=null, ready=false, serial=0, joinURL='',qrSvg='', coalesced=0,reconnects=0;
