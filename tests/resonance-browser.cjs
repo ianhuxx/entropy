@@ -1,0 +1,45 @@
+// Optional browser QA. Install playwright or provide it through NODE_PATH.
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+async function main() {
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || 'chrome',
+    args: ['--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows']
+  });
+  try {
+    const step = process.argv[2] || 'baseline';
+    const page = await browser.newPage({viewport:{width:1280,height:840}});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const url = pathToFileURL(path.resolve('index.html')).href;
+    // Own the animation clock from the first script, including the legacy bootstrap.
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = () => 0;
+      window.fixtureTime = 0;
+      performance.now = () => window.fixtureTime;
+      window.advance = frames => {
+        for (let n = 0; n < frames; n++) {
+          window.fixtureTime += 1000/60;
+          loop(window.fixtureTime);
+        }
+      };
+    });
+    await page.goto(url + (step === 'baseline' ? '' : '?resonance'));
+    await page.waitForFunction(() => imageReady, null, {polling:50});
+    await page.evaluate(() => advance(90));
+    const capture = async name => {
+      const bytes = await page.locator('#art').evaluate(el => el.toDataURL().split(',')[1]);
+      fs.writeFileSync('docs/resonance/' + name + '.png', Buffer.from(bytes,'base64'));
+    };
+    if (step === 'baseline') await capture('baseline');
+    // STEP CHECKS
+    assert.deepEqual(errors, []);
+    console.log('Browser check passed:', step, browser.version());
+  } finally { await browser.close(); }
+}
+main().catch(err => { console.error(err); process.exitCode=1; });
