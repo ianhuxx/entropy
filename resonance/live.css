@@ -1,0 +1,187 @@
+.resonance .canvas-wrap {
+  aspect-ratio: 16/9;
+}
+.resonance #art {
+  display: none;
+}
+#liveSurface {
+  touch-action: none;
+  cursor: crosshair;
+}
+#livePanel {
+  display: grid;
+  gap: 12px;
+}
+#livePanel h2 {
+  font:
+    normal 38px/1 Georgia,
+    serif;
+  margin: 0;
+}
+#livePanel input[type='number'] {
+  box-sizing: border-box;
+  width: 5em;
+  height: 30px;
+  color: inherit;
+  background: #20211f;
+  border: 1px solid #464742;
+  padding: 4px;
+}
+#livePanel output,
+#livePanel small {
+  font: 11px/1.5 monospace;
+  color: #b5b3a8;
+}
+#livePanel fieldset {
+  border: 1px solid #383935;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+#livePanel legend {
+  font: 10px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.resonance .workspace {
+  grid-template-columns: minmax(0, 1fr) 350px;
+}
+.resonance .stage {
+  max-width: 1100px;
+  width: 100%;
+  min-height: 0;
+  padding: 12px 0;
+}
+.resonance .device {
+  max-width: none;
+  width: 100%;
+  border-radius: 2px;
+  padding: 9px;
+  box-shadow: 0 16px 48px #0006;
+}
+.resonance .gallery {
+  padding: clamp(16px, 3vw, 42px);
+  min-height: calc(100vh - 68px);
+}
+.resonance .gallery-head,
+.resonance .gallery-bottom {
+  max-width: none;
+}
+.stage-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 22px 0 12px;
+}
+.stage-tools button,
+#livePanel button {
+  font: 11px system-ui;
+  background: #292a24;
+  color: #e3e0d6;
+  border: 1px solid #55564b;
+  border-radius: 2px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.stage-tools button[aria-pressed='true'],
+#livePanel button[aria-pressed='true'] {
+  color: #181713;
+  background: #e5a17b;
+}
+#performance {
+  font: 11px monospace;
+  color: #aaa99a;
+  text-align: center;
+}
+.resonance .canvas-wrap:fullscreen {
+  background: #080907;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100vh;
+}
+.resonance .canvas-wrap:fullscreen #liveSurface {
+  width: min(100vw, 177.77778vh);
+  height: auto;
+  aspect-ratio: 16/9;
+}
+#livePanel .caption {
+  margin: 0;
+}
+#livePanel .param {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+#livePanel summary,
+.legacy-controls > summary {
+  cursor: pointer;
+  font: 12px system-ui;
+  color: #d9d7cb;
+  padding: 10px 0;
+}
+#livePanel details {
+  border-top: 1px solid #414239;
+}
+#livePanel details label {
+  margin: 8px 0;
+  display: block;
+}
+.legacy-controls > summary {
+  padding: 18px 23px;
+}
+#roomJoin {
+  color: #d5ac92;
+  font: 11px monospace;
+  overflow-wrap: anywhere;
+}
+.macros {
+  display: grid;
+  gap: 10px;
+}
+.macros label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  font-size: 12px;
+}
+.macros input,
+.patch-grid input[type='range'] {
+  width: 100%;
+  grid-column: 1/-1;
+  accent-color: #c99370;
+}
+.patch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  align-items: end;
+}
+.patch-grid output {
+  grid-column: 1/-1;
+}
+.patch-grid label {
+  font: 11px system-ui;
+}
+.patch-grid label > * {
+  display: block;
+  margin-top: 4px;
+}
+@media (max-width: 930px) {
+  .resonance .workspace {
+    display: block;
+  }
+  .resonance .gallery {
+    min-height: 0;
+  }
+  .resonance .sidebar {
+    display: flex;
+  }
+}
+#moreLive a {
+  display: block;
+  margin-top: 10px;
+  color: #d5ac92;
+  font: 12px system-ui;
+}
