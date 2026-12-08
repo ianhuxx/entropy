@@ -1,0 +1,44 @@
+{
+  "revision": "7c9f1deb30405af054e3c1e9c0a2c80fad0bc544",
+  "os": "Darwin 27.2.0",
+  "chip": "Apple M5",
+  "chrome": "158.0.8127.37",
+  "viewport": "1920x1080, DPR 1",
+  "wallSeconds": 8,
+  "clients": 8,
+  "source": "ENTROPY 126 BPM synthetic demo",
+  "frameIntervalMs": {
+    "count": 480,
+    "p50": 16.7,
+    "p95": 18,
+    "worst": 35.9
+  },
+  "medianFPS": 59.88,
+  "processingMs": {
+    "count": 480,
+    "p50": 7.1,
+    "p95": 9.3,
+    "worst": 10.8
+  },
+  "inputToAppliedRoundTripMs": {
+    "count": 776,
+    "p50": 44.6,
+    "p95": 69.91,
+    "worst": 74.71
+  },
+  "gatewayAcceptedToAppliedMs": {
+    "count": 776,
+    "p50": 44,
+    "p95": 69,
+    "worst": 74
+  },
+  "pingRoundTripMs": {
+    "count": 8,
+    "p50": 0.46,
+    "p95": 0.47,
+    "worst": 0.47
+  },
+  "droppedSteps": 0,
+  "waveFaults": 0,
+  "errors": []
+}

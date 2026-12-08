@@ -29,6 +29,8 @@ The 30-minute wall-clock test used the integrated Step 6 build, local revision `
 
 The run produced **107,999 frames, 59.88 median FPS, two discarded substeps, zero solver faults and zero browser exceptions**. The round-trip samples used a single client-side clock. They include the gateway and stage application. Wi-Fi radio delay, projector scan-out and physical gesture-to-photon time require separate measurements.
 
+The final playable build at local revision `7c9f1de` passed a separate eight-second, eight-client smoke test after the tuning and presentation changes. It rendered 480 frames at 59.88 median FPS, with an 18.0 ms p95 frame interval and a 69.91 ms p95 input-to-applied reply. It discarded zero steps and reported zero faults. A clean checkout installed from the lockfile, type-checked and built the static demo. [Final smoke measurements](resonance/soak-final-smoke.json)
+
 ## Reproduce
 
 Install Node 22+ and Google Chrome, run `npm ci`, then run these from the checkout root.
