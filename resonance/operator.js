@@ -121,7 +121,7 @@ if (window.resonance) {
       if(!ids.includes(e.focus))e.focus='';$('focusNode').value=e.focus;
     }
     const sorted=intervals.slice().sort((a,b)=>a-b), p=processing.slice().sort((a,b)=>a-b);
-    perf.textContent=`${Math.round(1000/(sorted[Math.floor(sorted.length*.5)]||16.7))} FPS · ${active.length} active / ${live.network?.connected||0} connected · ${e.wave.dropped} missed steps`;
+    perf.textContent=`${Math.round(1000/(sorted[Math.floor(sorted.length*.5)]||16.7))} FPS · ${active.length} active / ${live.network?.connected||0} connected · ${e.wave.dropped} missed steps${live.network?.p95?" · apply p95 "+live.network.p95+" ms":""}`;
     perf.title=`Frame work p50/p95 ${(p[Math.floor(p.length*.5)]||0).toFixed(1)} / ${(p[Math.floor(p.length*.95)]||0).toFixed(1)} ms · wave faults ${e.wave.faults} · throttled ${live.network?.coalesced||0} · reconnects ${live.network?.reconnects||0}`;
   };
   live.didRender=start=>{processing.push(performance.now()-start);if(processing.length>120)processing.shift();};

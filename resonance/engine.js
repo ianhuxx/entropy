@@ -55,19 +55,34 @@
     }
     etch(ctx,palette) {
       if (!this.running || !this.crowd) return;
-      // Sparse secondary strata reveal a wave even in the specimen's negative space.
-      ctx.lineWidth=.55;
-      for(let row=0;row<46;row++){
-        const y=(row+.5)/46;ctx.beginPath();let drawing=false;
-        for(let col=0;col<=96;col++) {
-          const x=col/96,q=this.wave.sample(x,y),wake=this.wave.sample(x,y,this.wave.wake);
-          if(Math.abs(q)*this.coupling+wake<.12){drawing=false;continue;}
-          const px=view.x+x*view.w,py=view.y+y*view.h+4*Math.sin(x*4+.3*row)+10*Math.tanh(q*.45*this.coupling)+wake*1.7;
-          if(drawing)ctx.lineTo(px,py);else ctx.moveTo(px,py);
-          drawing=true;
+      // Isolines of the actual signed displacement. Interpolated crossings keep a
+      // quiet source visible in negative space without filling the whole specimen.
+      const {q,width:w,height:h}=this.wave,sx=view.w/(w-3),sy=view.h/(h-3);
+      const levels=[-.94,-.46,-.18,.18,.46,.94,1.65,-1.65];
+      for(const level of levels){
+        if(Math.abs(level)>this.wave.peak*this.coupling)continue;
+        const threshold=level/this.coupling;ctx.beginPath();
+        for(let y=1;y<h-2;y++)for(let x=1;x<w-2;x++){
+          const k=y*w+x,a=q[k],b=q[k+1],c=q[k+w+1],d=q[k+w];
+          const aa=a>=threshold,bb=b>=threshold,cc=c>=threshold,dd=d>=threshold;
+          if(aa===bb && bb===cc && cc===dd)continue;
+          const px=view.x+(x-1)*sx,py=view.y+(y-1)*sy;
+          let paired=false;
+          if(aa!==bb){ctx.moveTo(px+sx*(threshold-a)/(b-a),py);paired=true;}
+          if(bb!==cc){
+            const yy=py+sy*(threshold-b)/(c-b);
+            if(paired)ctx.lineTo(px+sx,yy);else ctx.moveTo(px+sx,yy);
+            paired=!paired;
+          }
+          if(cc!==dd){
+            const xx=px+sx*(threshold-d)/(c-d);
+            if(paired)ctx.lineTo(xx,py+sy);else ctx.moveTo(xx,py+sy);
+            paired=!paired;
+          }
+          if(dd!==aa)ctx.lineTo(px,py+sy*(threshold-a)/(d-a));
         }
-        ctx.strokeStyle='rgba('+(row%11===0?palette.accent:palette.white).join(',')+','+(row%11===0?.48:.24)+')';
-        ctx.stroke();
+        const color=level<-.4?palette.accent:palette.white;
+        ctx.strokeStyle='rgba('+color.join(',')+','+(Math.abs(level)>.4?.43:.23)+')';ctx.stroke();
       }
     }
     draw(ctx, palette) {

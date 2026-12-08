@@ -47,10 +47,11 @@ function createRoom({lan=false,port=8766,cap=16}={}) {
     ws.send(JSON.stringify({v:1,...msg}));return true;
   }
   function status() {for(const m of members.values()) send(m.ws,{type:'stageStatus',online:!!stage&&ready});}
+  const appliedTimes=[];let p95=0;
   function snapshot() {
     const nodes=[];
     for(const m of members.values()) if(m.ws) nodes.push({id:m.id,...m.state});
-    send(stage,{type:'nodes',nodes,coalesced,reconnects});
+    send(stage,{type:'nodes',nodes,coalesced,reconnects,p95});
   }
   function remove(m) {members.delete(m.id);resume.delete(m.token);snapshot();}
   function reject(ws,reason){ws.close(1008,reason);}
@@ -97,6 +98,10 @@ function createRoom({lan=false,port=8766,cap=16}={}) {
         const dest=members.get(msg.nodeId);
         if(!ready||!dest||!Number.isSafeInteger(msg.seq)||msg.seq>dest.state.seq||msg.seq<0||
            ![msg.x,msg.y,msg.gain,msg.beatPhase,msg.appliedFrame].every(Number.isFinite)||!tunes.has(msg.tuning)||typeof msg.active!=='boolean') return;
+        if(msg.seq===dest.state.seq && dest.lastAck!==msg.seq){
+          dest.lastAck=msg.seq;appliedTimes.push(now-dest.seen);
+          if(appliedTimes.length>=64){appliedTimes.sort((a,b)=>a-b);p95=Math.round(appliedTimes[60]);appliedTimes.length=0;}
+        }
         send(dest.ws,{type:'applied',nodeId:dest.id,seq:msg.seq,x:unit(msg.x),y:unit(msg.y),active:msg.active,
           tuning:msg.tuning,gain:unit(msg.gain),beatPhase:unit(msg.beatPhase),appliedFrame:msg.appliedFrame,
           stageMs:msg.seq===dest.state.seq?Math.round(now-dest.seen):null});return;

@@ -30,7 +30,7 @@ if (window.resonance && /^https?:$/.test(location.protocol)) {
           const n=engine.nodes.get(msg.id);
           if(n){n.label=1;n.cue=1;n.locating=1;}
         }
-        if(msg.type==='nodes'){latest=msg.nodes;net.connected=latest.length;net.coalesced=msg.coalesced;net.reconnects=msg.reconnects;}
+        if(msg.type==='nodes'){latest=msg.nodes;net.connected=latest.length;net.p95=msg.p95;net.coalesced=msg.coalesced;net.reconnects=msg.reconnects;}
       };
       socket.onclose=e=>{
         net.online=false;net.connected=0;latest=[];ready=false;

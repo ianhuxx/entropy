@@ -8,7 +8,7 @@ if (window.resonance) {
   live.panel.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="duetPartner"> Hold second local source</label>`);
   $('duetPartner').onchange=e=>engine.input('L2',{x:.61,y:.46,tuning:'mid',active:e.target.checked});
   const surface = document.createElement('canvas');
-  surface.id='liveSurface'; surface.width=640; surface.height=360; surface.tabIndex=0;
+  surface.id='liveSurface'; surface.width=960; surface.height=540; surface.tabIndex=0;
   surface.setAttribute('aria-label','Local resonator pad. Use arrows to move, hold Space to excite.');
   cvs.parentElement.append(surface);
   live.present=()=> {
