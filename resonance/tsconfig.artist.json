@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleDetection": "legacy",
+    "lib": ["DOM", "ES2022"],
+    "strict": true,
+    "types": [],
+    "noEmitOnError": true
+  },
+  "files": ["artist-api.d.ts", "artist-patch.ts"]
+}

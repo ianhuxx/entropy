@@ -1,15 +1,158 @@
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10110f;color:#e6e2d6}
-*{box-sizing:border-box}body{margin:0}main{max-width:470px;margin:auto;padding:clamp(16px,5vw,26px)}
-header,.identity,footer,.readout,.bands{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{border-bottom:1px solid #45453c;padding:12px 0 17px;font:11px monospace;letter-spacing:.13em}
-h1{font:normal clamp(32px,8vw,44px)/1.1 Georgia,serif;margin:24px 0 8px}i{font-style:normal;color:#e5a179}
-p{font-size:14px;line-height:1.48;color:#c0bfb1}label{display:grid;gap:8px}
-button,input{font:inherit;color:inherit;background:#22231e;border:1px solid #525247;border-radius:3px;min-height:44px;padding:9px 12px}
-button{cursor:pointer}#join button{margin-top:12px;background:#d8d4c7;color:#171914;width:100%}
-#pad{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid #655e50;border-radius:3px;touch-action:none;cursor:crosshair;background-color:#1b1d19;background-image:linear-gradient(#c2bb9a0d 1px,transparent 1px),linear-gradient(90deg,#c2bb9a0d 1px,transparent 1px);background-size:12.5% 20%}
-#cursor,#trail{position:absolute;top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);border:1px solid #c7c4b6;border-radius:50%;pointer-events:none}#pad.held #cursor{border:2px solid #f0a67b}#trail{opacity:.3;transition:left .18s ease-out,top .18s ease-out;transform:translate(-50%,-50%) scale(.72)}
-#padTag{position:absolute;bottom:10px;left:12px;font:11px monospace;color:#b7b7a5}
-.bands{margin-top:12px}.bands button{flex:1;font:12px monospace}.bands button[aria-pressed=true]{background:#d8d4c7;color:#171914}
-output,footer button,#notice{font:12px/1.4 monospace}#connection{color:#b7c0a7}.readout{min-height:45px}meter{width:70px}footer{border-top:1px solid #44463d;padding-top:14px}footer button{background:transparent}
-:focus-visible{outline:2px solid #ffbf94;outline-offset:2px}[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){#trail{transition:none}}
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #10110f;
+  color: #e6e2d6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 470px;
+  margin: auto;
+  padding: clamp(16px, 5vw, 26px);
+}
+header,
+.identity,
+footer,
+.readout,
+.bands {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header {
+  border-bottom: 1px solid #45453c;
+  padding: 12px 0 17px;
+  font: 11px monospace;
+  letter-spacing: 0.13em;
+}
+h1 {
+  font:
+    normal clamp(32px, 8vw, 44px)/1.1 Georgia,
+    serif;
+  margin: 24px 0 8px;
+}
+i {
+  font-style: normal;
+  color: #e5a179;
+}
+p {
+  font-size: 14px;
+  line-height: 1.48;
+  color: #c0bfb1;
+}
+label {
+  display: grid;
+  gap: 8px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: #22231e;
+  border: 1px solid #525247;
+  border-radius: 3px;
+  min-height: 44px;
+  padding: 9px 12px;
+}
+button {
+  cursor: pointer;
+}
+#join button {
+  margin-top: 12px;
+  background: #d8d4c7;
+  color: #171914;
+  width: 100%;
+}
+#pad {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border: 1px solid #655e50;
+  border-radius: 3px;
+  touch-action: none;
+  cursor: crosshair;
+  background-color: #1b1d19;
+  background-image:
+    linear-gradient(#c2bb9a0d 1px, transparent 1px),
+    linear-gradient(90deg, #c2bb9a0d 1px, transparent 1px);
+  background-size: 12.5% 20%;
+}
+#cursor,
+#trail {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #c7c4b6;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#pad.held #cursor {
+  border: 2px solid #f0a67b;
+}
+#trail {
+  opacity: 0.3;
+  transition:
+    left 0.18s ease-out,
+    top 0.18s ease-out;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+#padTag {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 11px monospace;
+  color: #b7b7a5;
+}
+.bands {
+  margin-top: 12px;
+}
+.bands button {
+  flex: 1;
+  font: 12px monospace;
+}
+.bands button[aria-pressed='true'] {
+  background: #d8d4c7;
+  color: #171914;
+}
+output,
+footer button,
+#notice {
+  font: 12px/1.4 monospace;
+}
+#connection {
+  color: #b7c0a7;
+}
+.readout {
+  min-height: 45px;
+}
+meter {
+  width: 70px;
+}
+footer {
+  border-top: 1px solid #44463d;
+  padding-top: 14px;
+}
+footer button {
+  background: transparent;
+}
+:focus-visible {
+  outline: 2px solid #ffbf94;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #trail {
+    transition: none;
+  }
+}
