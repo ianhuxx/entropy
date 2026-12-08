@@ -193,16 +193,17 @@ function advancePassage(dt) {
   }
   morph = smooth((passage-.15)/.8);
 }
-function update(dt) {
+function update(dt, elapsed = dt) {
   clock += dt; // Wall time continues for file and microphone as well as demo.
   updatePalette(dt);
-  const input = readSignal(dt);
+  const input = window.resonance?.readFixture?.() ?? readSignal(dt);
   for (const key of ['bass','mid','high','loud']) {
     const target = clamp(input[key]);
     // Frequency balance is a slow material control, never the impact envelope.
     const tau = target > features[key] ? .22 : .7;
     features[key] += (target - features[key]) * (1 - Math.exp(-dt/tau));
   }
+  window.resonance?.update(elapsed, input, features, window.resonance?.fixtureMs?.() ?? performance.now());
   for (const kind of ['kick','snare','hat']) {
     features[kind] *= Math.exp(-dt / ({kick:.13,snare:.065,hat:.04}[kind]));
     if(!input.hits)trigger(kind, input.events[kind]);
@@ -535,6 +536,7 @@ function drawFrame() {
   ctx.fillStyle=rgba(pal.accent,.8);ctx.fillRect(22,H-34,12+passage*45,1.2);
   ctx.fillStyle=rgba(pal.white,.42);ctx.font='7px monospace';ctx.fillText('MATERIAL IN TRANSIT',84,H-31);
   ctx.textAlign='right';ctx.fillText(clock.toFixed(1).padStart(6,'0'),W-23,H-31);ctx.textAlign='left';
+  window.resonance?.present?.();
 }
 function updateUI() {
   updateJourneyUI();
@@ -545,8 +547,19 @@ function updateUI() {
   $('epochNext').textContent='→ '+shapes[nextGenome.type];$('epochMeter').style.width=passage*100+'%';
 }
 function loop(t) {
-  const elapsed=clamp((t-last)/1000,.001,.15),dt=Math.min(.05,elapsed);last=t;
-  if(!paused&&!document.hidden){frame++;update(dt);journey.tick(elapsed);materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();if(frame%4===0)updateUI();}
+  const wallDt=Math.max(0,(t-last)/1000);
+  const elapsed=clamp(wallDt,.001,.15),dt=Math.min(.05,elapsed);last=t;
+  if(!paused&&!document.hidden){
+    const live=window.resonance;
+    if(live?.fixedFrame)live.fixedFrame(elapsed);
+    else {
+      const start=live?performance.now():0;
+      frame++;update(dt,wallDt);journey.tick(elapsed);
+      materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();
+      if(frame%4===0)updateUI();
+      live?.didRender?.(start);
+    }
+  }
   requestAnimationFrame(loop);
 }
 function resetMaterial() {
@@ -681,19 +694,22 @@ $('mic').onclick=async()=>{
     for(const track of stream.getTracks())track.onended=()=>{if(sourceType==='mic'){stopMic();selectSource('none','Microphone disconnected · select a source');}};
   }catch(e){if(request===sourceRequest)$('sourceMessage').textContent='Microphone unavailable: '+e.message+' · current source retained';}
 };
-$('audioFile').onchange=async function(){
-  const file=this.files[0];this.value='';if(!file)return;
+$('audioFile').onchange=function(){
+  const file=this.files[0];this.value='';if(file)return playLocalFile(file);
+};
+async function playLocalFile(file, repeatStudy=false){
   const request=++sourceRequest;
   try {
     await ensureAudio();if(request!==sourceRequest)return;
     stopMic();player.pause();
     if(player.dataset.blob)URL.revokeObjectURL(player.dataset.blob);
+    player.loop=repeatStudy;player.dataset.study=repeatStudy?'1':'0';
     player.dataset.blob=URL.createObjectURL(file);player.src=player.dataset.blob;player.style.display='block';
     if(!playerNode){playerNode=audioCtx.createMediaElementSource(player);playerNode.connect(analyser);playerNode.connect(audioCtx.destination);if(attackNode)playerNode.connect(attackNode);}
     selectSource('file',file.name);await player.play();
     if(request!==sourceRequest&&sourceType!=='file')player.pause();
   }catch(e){if(request===sourceRequest){selectSource('none','Cannot play local audio: '+e.message+' · select Demo or another file');}}
-};
+}
 player.addEventListener('play',async()=>{
   if(sourceType!=='file'){sourceRequest++;stopMic();selectSource('file','Local audio playback');}
   await ensureAudio();

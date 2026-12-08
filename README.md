@@ -2,6 +2,32 @@
 
 An audio-reactive visual instrument with charcoal, bone-white and oxide material palettes. Updated 11 November 2026.
 
+## RESONANCE V1
+
+RESONANCE turns read-only music analysis, audience gestures and MIDI into controls for a shared visual instrument. STRATA is the included artist patch. Press **Play study loop**, hold the projection monitor, and switch LOW/MID/HIGH under **Local sources & focus**. Latch L2 to play a duet alone. [Play the GitHub demo](https://ianhuxx.github.io/entropy/) · [Watch the deterministic rehearsal](https://ianhuxx.github.io/entropy/?resonance&replay)
+
+### Run a phone room
+
+Use Node 22 or newer. From the feature-branch checkout, install dependencies once with `npm ci`. Launch the room on a trusted private network with one command.
+
+```sh
+npm run live
+```
+
+Open the **Private stage** URL printed in the terminal on the VJ laptop. It includes the stage credential in the fragment. Put the laptop and phones on the same Wi-Fi. The phones scan the operator QR or open the **Audience** URL and press **Join instrument**. Each receives a two-character mark. Touch and drag, hold through a musical passage, and release to hear the music continue while the material settles. The phones control only the projection.
+
+**Fullscreen** presents a clean 16:9 stage. **Projector window** opens a second view of the same frames; move it to the projector and double-click to fill the display. Keep the operator tab visible. **B** or **Bypass crowd** immediately switches to the music-only image. The **Artist patch / MIDI** drawer maps a band, mark, beat phase or MIDI input to image deformation. Existing audio and material controls follow the performance panel. [Artist guide and editable patch](docs/RESONANCE_ARTIST.md)
+
+### Solo, offline and troubleshooting
+
+- Double-click `index.html` for the original ENTROPY. Choose **RESONANCE LIVE** in its Output section to run a local instrument from disk. The public demo also works as a local two-source instrument.
+- Use `npm start` for a loopback-only room and independent controller tabs. With packages installed, `node resonance-server.cjs --lan` runs the private network show directly. The original `node serve.cjs` continues to serve the legacy lab on port 8765.
+- The room defaults to port 8766 and a 16-person cap. Set `RESONANCE_PORT` or `RESONANCE_CAP` (2–16) before launch. If a QR chooses a VPN adapter, use the laptop’s Wi-Fi IPv4 address, the printed port, and `/join`, then enter the printed code. Guest Wi-Fi isolation and a blocked incoming port can prevent phones joining.
+- Mic/line-in and MIDI permission prompts follow an explicit operator action. The file input reads locally. Touch controllers need no microphone, camera, sensor or account. If the gateway stops, the stage keeps running locally. Restarting the gateway creates a new room and stage URL.
+- GitHub Pages runs the browser demo. Live phone sessions use the LAN gateway. All audience state is in RAM; stop the server with Ctrl+C to end the room.
+
+Run `npm test` for the Node suites. The test report includes the 30-minute measurement, captures, browser commands and physical-device checks still open. [Validation and captures](docs/RESONANCE_TEST_REPORT.md) · [Design decisions](docs/RESONANCE_DECISIONS.md)
+
 ![Entropy new material studies](assets/new-material-studies.png)
 
 ## Open
