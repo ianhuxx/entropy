@@ -20,7 +20,7 @@ for (const id of ['stress', 'erosion', 'memory', 'response', 'punch', 'detail', 
     if(id==='response'&&attackNode)attackNode.port.postMessage({type:'sensitivity',value:controls.response}); };
 }
 const palettes = {
-  OXIDE: { bg: '#090a09', white: [220,216,200], mid: [114,118,112], accent: [207,77,38] },
+  OXIDE: { bg: '#090a09', white: [248,238,214], mid: [114,118,112], accent: [255,79,30] },
   ISOTOPE: { bg: '#07100e', white: [194,210,197], mid: [64,98,86], accent: [194,230,82] },
   ULTRAVIOLET: { bg: '#0d0b15', white: [206,193,217], mid: [98,75,118], accent: [225,105,69] },
   PRISMATIC: { bg: '#070b0e', white: [222,224,231], mid: [38,121,140], accent: [235,91,165] },
@@ -47,7 +47,6 @@ function updatePalette(dt){
   if(colorMode==='drift'){
     colorDriftTime+=dt;if(colorDriftTime>colorFade+18)choosePalette(paletteNames[(paletteNames.indexOf(theme)+1)%paletteNames.length]);
   }
-  if(frame%4===0)document.documentElement.style.setProperty('--accent',rgba(livePalette.accent));
 }
 function paletteNow(){return {...livePalette,bg:rgba(livePalette.bg)};}
 function pigment(p,index){
@@ -70,7 +69,7 @@ const materialA=makeCanvas(),materialB=makeCanvas(),materialACtx=materialA.getCo
 const styleNames=['strata','dust','cells','shards',...EntropyMaterials.names];
 const styleDescriptions={strata:'Fine layered lines, folds and persistent faults.',dust:'A volume of luminous stippled particles; light is carried by density.',cells:'Porous, ink-like islands with dark cavities and granular boundaries.',shards:'Broken mineral plates: solid facets, gaps and displaced mosaics.',...Object.fromEntries(Object.entries(EntropyMaterials.catalog).map(([key,item])=>[key,item.description]))};
 for(const [key,item] of Object.entries(EntropyMaterials.catalog)){
-  $('materialStyle').add(new Option(item.label,key));
+  $('materialStyle').add(new Option(key[0].toUpperCase()+key.slice(1),key));
   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=key;label.append(input,document.createTextNode(' '+key[0].toUpperCase()+key.slice(1)));$('materialMembers').append(label);
 }
 function requestMaterial(nextMode,style){
@@ -94,6 +93,7 @@ function updateJourneyUI(){
   }else $('journeyLabel').textContent=materialStyle.toUpperCase()+' / SETTLED';
   $('journeyQueue').textContent=journey.pending?'Next: '+journey.pending.to.replace(':',' / ').toUpperCase():paused&&active?'Resume visual to continue':'';
   $('journeyMeter').style.width=journey.progress*100+'%';
+  $('journeyMeter').classList.toggle('active',Boolean(active));
 }
 function syncFamily(){
   $('familyDescription').textContent=EntropyTransitions.families[artFamily]?.description||'Your own set. Only checked materials take part in the journey.';
@@ -226,10 +226,15 @@ function shapePoint(g, q, s) {
   const t = clock*.13, a = q*TAU, fold = g.fold, wobble = Math.sin(q*5.2+t*.24)*7;
   let x, y;
   switch (g.type) {
-    case 0: // Retain the oblique, finely layered v1 material.
-      x = 26+q*308;
-      y = H*(.69-.43*q)+H*.10*Math.sin(q*5.2-.55+t*.2)+(62+40*Math.sin(q*3.8+.3)+20*Math.cos(q*8.2))*s
-        +17*Math.sin(s*3.4+q*4.8+t*.6)*(1-Math.abs(s)*.37); break;
+    case 0: { // Twist a pleated ribbon around a closed orbit, then tilt it toward the viewer.
+      const twist = 3*a + .36*Math.sin(3*a+t) + t*.6 + .94*Math.sin(s*3-a*2+t);
+      const r = 89 + 10*Math.cos(3*a-.2) + 6*Math.sin(2*a+.8) + 56*s*Math.cos(twist);
+      const z = 46*Math.sin(2*a+t+.64) + s*73*Math.sin(twist);
+      x = 175 + Math.cos(a)*r;
+      // Cancel the non-periodic wobble at the seam so q=0 and q=1 share a point.
+      y = 192 + Math.sin(a)*r*.82 + z*.56 - wobble*.15;
+      break;
+    }
     case 1: { // A folded aperture opens within the sheet.
       const r = 88+s*39 + 15*Math.sin(a*3+t*.3+s*1.4)*fold;
       x = 180+Math.cos(a)*r*1.13; y = 178+Math.sin(a)*r*.85 + s*14*Math.cos(a*2+t*.4); break;
@@ -351,21 +356,22 @@ function drawShards(){
 }
 function drawStrata() {
   const pal=paletteNow();
-  for(let j=0;j<120;j++) {
-    const s=(j-59.5)/60;
+  const strands=96, steps=120, erosion=controls.erosion*features.high*controls.flow;
+  for(let j=0;j<strands;j++) {
+    const s=(j+.5)*2/strands-1;
     ctx.beginPath(); let previous=null;
-    for(let i=0;i<=144;i++) {
-      const q=i/144, p=displaced(materialPoint(q,s),q,s);
-      const split=genome.type===4&&morph<.5&&i%48===0;
-    const erosion=controls.erosion*features.high*controls.flow;
-      const gap=hash(j*331+i*.2+Math.floor(clock*2))>1-erosion*.10 && Math.abs(s)>.4;
+    for(let i=0;i<=steps;i++) {
+      const q=i/steps, p=displaced(materialPoint(q,s),q,s);
+      const split=genome.type===4&&morph<.5&&i%(steps/3)===0;
+      const gap=Math.abs(s)>.4 && hash(j*331+i*.2+Math.floor(clock*2))>1-erosion*.10;
       if(gap) { previous=null;continue; }
       if(!previous||split||Math.hypot(p.x-previous.x,p.y-previous.y)>32)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
       previous=p;
     }
-    const accent=j%23===0;
-    ctx.strokeStyle=rgba(accent?pal.accent:pigment(pal,j), .15+(1-Math.abs(s))**2*.48+features.kick*.13+features.hat*controls.detail*.09);
-    ctx.lineWidth=j%16===0?1.05:.53+features.kick*.11;
+    const crest=.5+.5*Math.cos(14*s-1.25+clock*.52);
+    const accent=s<-.34 || (s>.29 && s<.47) || j%19===0;
+    ctx.strokeStyle=rgba(accent?pal.accent:pigment(pal,j), .23+crest*.56+features.kick*.16+features.hat*controls.detail*.13);
+    ctx.lineWidth=j%16===0?1.12:.62+features.kick*.14;
     ctx.stroke();
   }
   // Grain travels with the specimen, including the morph, rather than a fixed screen region.
@@ -476,7 +482,7 @@ function drawImage(style=materialStyle){
 }
 function drawPhotoMaterial(data,pal,style){
   const step=style==='dust'?3:style==='cells'?9:10;
-  for(let y=36;y<319;y+=step)for(let x=18;x<342;x+=step){
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
     const seed=x*17+y*61,k=(y*W+x)*4;
     const brightness=(data[k]+data[k+1]+data[k+2])/765;
     if(brightness<.055)continue;
@@ -510,14 +516,14 @@ function drawImpacts() {
 }
 function renderMaterial(key,target){
   const [sourceMode,style]=key.split(':');
-  target.clearRect(0,0,W,H);target.save();target.beginPath();target.rect(17,34,W-34,H-76);target.clip();
+  target.clearRect(0,0,W,H);target.save();
   const previous=ctx;ctx=target;
   try{if(sourceMode==='field')drawField(style);else drawImage(style);}finally{ctx=previous;target.restore();}
 }
 function drawFrame() {
   ctx=displayCtx;
   background();
-  ctx.save();ctx.beginPath();ctx.rect(17,34,W-34,H-76);ctx.clip();
+  ctx.save();
   const active=journey.active;
   if((active?[active.from,active.to]:[journey.current]).some(key=>key.startsWith('image:')))preparePhotoFrame();
   if(active){
@@ -529,16 +535,11 @@ function drawFrame() {
     ctx.drawImage(feedback,-.4,-.25);ctx.restore();
   }
   drawImpacts();ctx.restore();fx.clearRect(0,0,W,H);fx.drawImage(cvs,0,0);
-  const pal=paletteNow();ctx.strokeStyle=rgba(pal.white,.19);ctx.lineWidth=.5;ctx.strokeRect(14.5,16.5,W-29,H-39);
-  ctx.fillStyle=rgba(pal.white,.48);ctx.font='8px monospace';ctx.textAlign='left';ctx.fillText('EN / '+String(epoch+1).padStart(3,'0'),22,29);
-  ctx.textAlign='right';ctx.fillText(materialStyle.toUpperCase()+' / '+shapes[genome.type],W-23,29);ctx.textAlign='left';
-  ctx.fillStyle=rgba(pal.accent,.8);ctx.fillRect(22,H-34,12+passage*45,1.2);
-  ctx.fillStyle=rgba(pal.white,.42);ctx.font='7px monospace';ctx.fillText('MATERIAL IN TRANSIT',84,H-31);
-  ctx.textAlign='right';ctx.fillText(clock.toFixed(1).padStart(6,'0'),W-23,H-31);ctx.textAlign='left';
 }
 function updateUI() {
   updateJourneyUI();
-  $('frameTag').textContent=`${paused?'PAUSED':hold?'FORM HELD':'LIVING'} / ${String(epoch+1).padStart(3,'0')}`;
+  $('artTitle').textContent=`${mode} / ${materialStyle} · ${colorMode==='mono'?'Mono':theme}`;
+  $('frameTag').textContent=`${paused?'Paused':hold?'Held':'Form'} ${String(epoch+1).padStart(2,'0')} / ${shapes[genome.type]}`;
   for(const key of ['bass','mid','high'])$(key+'Meter').style.width=(features[key]*100)+'%';
   for(const key of ['kick','snare','hat']) {const el=$(key+'Hit');el.classList.toggle('hit',features[key]>.15);el.querySelector('b').textContent=String(counts[key]).padStart(3,'0');}
   $('epochName').textContent=String(epoch+1).padStart(2,'0')+' / '+shapes[genome.type];
@@ -546,7 +547,13 @@ function updateUI() {
 }
 function loop(t) {
   const elapsed=clamp((t-last)/1000,.001,.15),dt=Math.min(.05,elapsed);last=t;
-  if(!paused&&!document.hidden){frame++;update(dt);journey.tick(elapsed);materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;drawFrame();if(frame%4===0)updateUI();}
+  if(!paused&&!document.hidden){
+    frame++;update(dt);journey.tick(elapsed);
+    materialStyle=journey.target.split(':')[1];styleBlend=journey.progress;
+    drawFrame();
+    if(frame%4===0)updateUI();
+    window.EntropyStudio?.renderScope(features,elapsed);
+  }
   requestAnimationFrame(loop);
 }
 function resetMaterial() {
@@ -561,16 +568,22 @@ function resetMaterial() {
 function modeSet(value) {
   mode=value;$('modeField').classList.toggle('active',mode==='field');$('modeImage').classList.toggle('active',mode==='image');
   $('modeField').setAttribute('aria-pressed',mode==='field');$('modeImage').setAttribute('aria-pressed',mode==='image');
-  $('artTitle').textContent=mode==='field'?'FIELD / LIVING TOPOLOGY':'IMAGE / ACCUMULATED MEMORY';
-  $('artText').textContent=mode==='field'?'A layered specimen opens, folds, fractures, and reforms. Each drum leaves a different trace.':'Your photograph becomes new material: sorted, displaced, and recomposed across successive passages.';
-  requestMaterial(mode,(journey.pending?.to||journey.target).split(':')[1]);drawFrame();
+  const slot=$(mode==='image'?'photoSlot':'librarySlot');
+  if($('photos').parentElement!==slot){
+    const focused=$('photos').contains(document.activeElement)?document.activeElement:null;
+    slot.append($('photos'));
+    if(focused)focused.focus({preventScroll:true});
+  }
+  requestMaterial(mode,(journey.pending?.to||journey.target).split(':')[1]);drawFrame();updateUI();
 }
 function renderPalettes() {
+  const focused=$('palettes').contains(document.activeElement);
   $('palettes').replaceChildren();
   for(const [name,p] of Object.entries(palettes)) {
     const b=document.createElement('button');b.className='palette'+(theme===name?' active':'');b.setAttribute('aria-pressed',theme===name);
     b.innerHTML=`<div class="swatches"><i style="background:${p.bg}"></i><i style="background:rgb(${p.white})"></i><i style="background:rgb(${p.mid})"></i><i style="background:rgb(${p.accent})"></i></div><span>${name}</span>`;
     b.onclick=()=>choosePalette(name);$('palettes').append(b);
+    if(focused&&theme===name)b.focus({preventScroll:true});
   }
 }
 let audioCtx, analyser, detector, bins, timeData, playerNode, micNode, micStream;
@@ -585,7 +598,11 @@ const studies={
   negative:{family:'geology',style:'relief',mode:'image',asset:'prism-terrain',palette:'OXIDE',color:'mono',spread:0,retain:0,transition:'corrode',note:'Frosted terraces and grain turn the terrain into an etched mineral negative.'},
   prismatic:{family:'geology',style:'prism',mode:'image',asset:'prism-terrain',palette:'PRISMATIC',color:'fixed',spread:72,retain:62,transition:'coalesce',note:'Reflective folds, spectral bands and dark ravines, retaining the source pigments.'}
 };
-function markStudyCustom(){studySerial++;$('artStudy').value='custom';$('studyDescription').textContent='Your own combination of source, material, family and color.';}
+function selectStudy(id){
+  $('artStudy').value=id;
+  for(const button of document.querySelectorAll('[data-study]'))button.setAttribute('aria-pressed',button.dataset.study===id);
+}
+function markStudyCustom(){studySerial++;selectStudy('custom');$('studyDescription').textContent='Your own combination of source, material, family and color.';}
 function updateLibrarySelection(){for(const button of $('sourceLibrary').children)button.setAttribute('aria-pressed',button.dataset.asset===currentAsset);}
 function loadLibraryAsset(id,enterImage=true){
   const asset=library.find(a=>a.id===id);if(!asset)return Promise.resolve(false);
@@ -597,7 +614,7 @@ function loadLibraryAsset(id,enterImage=true){
 }
 async function applyStudy(id){
   if(!Object.hasOwn(studies,id))return;const spec=studies[id],request=++studySerial;
-  $('artStudy').value=id;$('studyDescription').textContent=spec.note;
+  selectStudy(id);$('studyDescription').textContent=spec.note;
   if(spec.asset){if(!await loadLibraryAsset(spec.asset,false)||request!==studySerial)return;}
   else if(imageReady)photoRequest++; // Supersede pending choices, but let the first source finish loading.
   artFamily=spec.family;familyStyles=EntropyTransitions.families[artFamily].styles.slice();$('artFamily').value=artFamily;
@@ -660,18 +677,24 @@ function stopMic() {
 function selectSource(type,message) {
   sourceType=type;resetSignal();
   $('demo').classList.toggle('on',type==='demo');$('mic').classList.toggle('on',type==='mic');
-  $('statusCaption').textContent=type==='demo'?'DEMO CLOCK / 126 BPM':type==='mic'?'MIC INPUT':type==='file'?'LOCAL AUDIO':'NO SIGNAL';
+  for(const [id,source] of [['demo','demo'],['mic','mic'],['openAudio','file']]){
+    $(id).setAttribute('aria-pressed',type===source);
+  }
+  $('mic').title=type==='mic'?'Disconnect microphone':'Listen to your microphone';
+  $('statusCaption').textContent=type==='demo'?'Demo · 126 BPM':type==='mic'?'Mic active':type==='file'?'Local audio':'No signal';
   $('sourceMessage').textContent=message;
-  $('analysisMode').textContent=type==='demo'?'Independent attacks + slow EQ motion · demo':attackNode?'PCM ATTACKS / separate slow EQ path':'Spectral attack fallback / separate slow EQ motion';
-  $('liveDot').style.background=type==='demo'?'#8b9479':'#d06b45';
+  $('analysisMode').textContent=type==='demo'?'Silent demo · 126 BPM':type==='none'?'No signal':attackNode?'PCM attacks · slow EQ motion':'Spectral fallback · slow EQ motion';
+  $('liveDot').classList.toggle('idle',type==='none');
 }
 function startDemo() {
-  sourceRequest++;stopMic();player.pause();selectSource('demo','126 BPM · kick, snare, ghost notes & hats (silent)');
+  sourceRequest++;stopMic();player.pause();selectSource('demo','Silent demo');
 }
 $('demo').onclick=startDemo;
 $('mic').onclick=async()=>{
+  if(sourceType==='mic'){startDemo();return;}
   const request=++sourceRequest;
   try {
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Use localhost or HTTPS and grant access');
     await ensureAudio();if(request!==sourceRequest)return;
     $('sourceMessage').textContent='Waiting for microphone permission…';
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -682,7 +705,9 @@ $('mic').onclick=async()=>{
   }catch(e){if(request===sourceRequest)$('sourceMessage').textContent='Microphone unavailable: '+e.message+' · current source retained';}
 };
 $('audioFile').onchange=async function(){
-  const file=this.files[0];this.value='';if(!file)return;
+  const file=this.files[0];this.value='';if(file)await openAudioFile(file);
+};
+async function openAudioFile(file){
   const request=++sourceRequest;
   try {
     await ensureAudio();if(request!==sourceRequest)return;
@@ -702,7 +727,9 @@ player.addEventListener('seeking',resetSignal);
 player.addEventListener('ended',()=>{$('sourceMessage').textContent='Playback finished · replay or choose another source';});
 player.addEventListener('error',()=>{if(sourceType==='file')selectSource('none','Audio format unavailable · choose another file or Demo');});
 $('photoFile').onchange=function(){
-  const file=this.files[0];this.value='';if(!file)return;
+  const file=this.files[0];this.value='';if(file)openPhotoFile(file);
+};
+function openPhotoFile(file){
   markStudyCustom();
   const request=++photoRequest,url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{URL.revokeObjectURL(url);if(request!==photoRequest)return;photoWasUploaded=true;currentAsset='uploaded';prepareImage(img,imageReady);updateLibrarySelection();modeSet('image');$('photoMessage').textContent=file.name+' · evolves locally in your browser';};
@@ -710,16 +737,16 @@ $('photoFile').onchange=function(){
 };
 $('modeField').onclick=()=>{markStudyCustom();modeSet('field');};$('modeImage').onclick=()=>{markStudyCustom();modeSet('image');};
 $('next').onclick=()=>{forcedPassage=true;passage=Math.max(passage,.16);};
-$('hold').onclick=()=>{hold=!hold;forcedPassage=false;$('hold').setAttribute('aria-pressed',hold);$('hold').textContent=hold?'RESUME EVOLUTION':'HOLD FORM';updateUI();};
-$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'RESUME VISUAL':'PAUSE VISUAL';if(!paused)resetSignal();updateUI();};
+$('hold').onclick=()=>{hold=!hold;forcedPassage=false;$('hold').setAttribute('aria-pressed',hold);$('hold').textContent=hold?'Release form':'Hold form';updateUI();};
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'Resume visual':'Pause visual');$('pause').title=$('pause').getAttribute('aria-label')+' (Space)';if(!paused)resetSignal();updateUI();};
 $('testKick').onclick=()=>trigger('kick',1);$('testSnare').onclick=()=>trigger('snare',1);$('testHat').onclick=()=>trigger('hat',1);
 $('reset').onclick=resetMaterial;
 $('export').onclick=()=>{
-  const a=document.createElement('a');a.href=cvs.toDataURL('image/png');a.download=`entropy_v2_${mode}_${String(epoch+1).padStart(3,'0')}_${frame}.png`;a.click();
+  const a=document.createElement('a');a.href=($('spliceScreen').hidden?cvs:$('spliceScreen')).toDataURL('image/png');a.download=`entropy_${mode}_${String(epoch+1).padStart(3,'0')}_${frame}.png`;a.click();
 };
 window.addEventListener('pagehide',()=>{stopMic();if(player.dataset.blob)URL.revokeObjectURL(player.dataset.blob);});
 document.addEventListener('visibilitychange',()=>{last=performance.now();resetSignal();});
 renderPalettes();syncFamily();modeSet('field');
-if(hold){$('hold').setAttribute('aria-pressed','true');$('hold').textContent='RESUME EVOLUTION';controls.punch=.35;$('punch').value=35;$('punchVal').textContent=35;}
+if(hold){$('hold').setAttribute('aria-pressed','true');$('hold').textContent='Release form';controls.punch=.35;$('punch').value=35;$('punchVal').textContent=35;}
 loadLibraryAsset('botanical',false).then(()=>{const initialStudy=new URLSearchParams(location.search).get('study');if(initialStudy&&Object.hasOwn(studies,initialStudy)&&studySerial===0)applyStudy(initialStudy);});
 updateUI();requestAnimationFrame(loop);
