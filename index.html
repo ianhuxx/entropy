@@ -1,58 +1,279 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>ENTROPY — Living Matter / Visual Lab 2.3</title>
-<style>
-:root{--bg:#10110f;--panel:#191a17;--panel2:#20211d;--line:#35362f;--text:#e4e2d9;--mute:#8f9088;--oxide:#c95833;--accent:#c95833}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:13px;letter-spacing:.01em}button,input,select{font:inherit}
-.shell{min-height:100vh;display:flex;flex-direction:column}.header{display:flex;gap:28px;align-items:center;padding:23px 34px 20px;border-bottom:1px solid var(--line)}.brand{font-size:18px;font-weight:680;letter-spacing:.25em;white-space:nowrap}.brand span{color:var(--accent)}.slash{color:#5d5e56}.subbrand{font-size:10px;letter-spacing:.19em;color:var(--mute);text-transform:uppercase}.headmeta{margin-left:auto;font-size:10px;letter-spacing:.16em;color:#888c82;white-space:nowrap}
-.workspace{display:grid;grid-template-columns:minmax(420px,1fr) minmax(280px,340px);gap:0;flex:1}.gallery{padding:34px 36px 24px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 45% 37%,#22241f 0%,#141512 59%,#10110f 100%);min-width:0}
-.gallery-head{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:760px;margin-bottom:20px;color:var(--mute);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.gallery-head b{color:var(--text);font-weight:550}.pill{display:inline-flex;gap:9px;align-items:center}.live-dot{height:6px;width:6px;background:#919886;border-radius:50%}.stage{width:min(100%,640px);display:grid;place-items:center;position:relative;padding:6% 4%;min-height:480px}.device{position:relative;background:#0c0d0c;padding:15px;border:1px solid #3d3e38;box-shadow:0 32px 70px #0008, inset 0 0 0 3px #171914;width:min(100%,530px);max-width:520px;border-radius:7px;transform:translateZ(0)}.device:before{content:"";position:absolute;inset:-2px;pointer-events:none;border-top:1px solid #85847845;border-left:1px solid #88857835}.canvas-wrap{position:relative;background:#080907;aspect-ratio:1/1;overflow:hidden}.canvas-wrap canvas{width:100%;height:100%;display:block;image-rendering:auto}
-.device-label{display:flex;justify-content:space-between;margin-top:12px;color:#8a887b;letter-spacing:.24em;font-size:9px}.device-label strong{color:#b2b0a3;font-weight:450}.gallery-bottom{width:100%;max-width:760px;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-top:12px}.notes{font-size:11px;color:#98988f;line-height:1.8;max-width:470px}.notes b{color:#dedbd0;font-weight:560}.counter{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-size:10px;white-space:nowrap}
-.sidebar{border-left:1px solid var(--line);background:#151612;padding:0;display:flex;flex-direction:column}.block{padding:22px 23px;border-bottom:1px solid var(--line)}.caption{color:#8c8d85;font-size:10px;letter-spacing:.2em;margin-bottom:14px;text-transform:uppercase}.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #484940}.tabs button{border:0;background:#22231e;color:#999b91;padding:12px 6px;font-size:11px;letter-spacing:.12em;cursor:pointer}.tabs button.active{background:#dfddd3;color:#1b1d1b}.tabs button+button{border-left:1px solid #484940}.copy{color:#999c92;font-size:12px;line-height:1.65;margin-top:11px}.colors{display:flex;gap:8px}.palette{flex:1;border:1px solid #494b42;background:none;padding:4px;cursor:pointer;text-align:left;color:#a6a9a0}.palette.active{border-color:#e7e1d4;color:#f3f0e7}.swatches{height:22px;display:flex;overflow:hidden;margin-bottom:6px}.swatches i{flex:1}.palette span{font-size:9px;letter-spacing:.04em}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action,.wide-action{border:1px solid #52534a;background:#23241e;color:#e5e2d9;padding:11px 7px;letter-spacing:.07em;font-size:10px;text-transform:uppercase;cursor:pointer;transition:.15s background}.action:hover,.wide-action:hover{background:#3d3e35}.action.on{border-color:var(--accent);color:#fff}.file{display:none}.file-label{border:1px dashed #65685b;background:#20211c;display:block;padding:11px 12px;text-align:center;cursor:pointer;color:#e0ddd4;letter-spacing:.08em;font-size:11px}.file-label:hover{border-color:#c9c9bf}.source{font-size:10px;color:#909087;min-height:16px;margin-top:9px;overflow-wrap:anywhere}
-.param{margin:0 0 13px}.param-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}.param-head label{font-size:12px;color:#d6d7cc}.param-head span{font-family:ui-monospace,monospace;color:#9ea197;font-size:10px}.param input{width:100%;height:3px;margin:0;accent-color:#d9d3c7;cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{background:#20211d;padding:8px 8px 10px;border:1px solid #31342c}.metric span{display:block;color:#848981;font-size:9px;letter-spacing:.13em;margin-bottom:8px}.meter{height:3px;background:#383b33;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);width:10%;transition:width .1s}.status{color:#8d9387;font-size:11px;line-height:1.65}.tiny{color:#73776e;font-size:10px;line-height:1.6}.footer{border-top:1px solid var(--line);padding:13px 34px;display:flex;justify-content:space-between;color:#72756e;font-size:10px;letter-spacing:.08em;gap:10px}
-@media(max-width:930px){.workspace{grid-template-columns:1fr}.sidebar{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}.block{border-right:1px solid var(--line)}.stage{min-height:0;padding:3% 4%}.gallery{padding:25px 20px}.device{max-width:450px}}@media(max-width:540px){.sidebar{display:block}.header{padding:15px;gap:12px}.brand{font-size:13px}.subbrand,.headmeta{display:none}.device{padding:10px}.footer{padding:14px 18px;flex-direction:column}.gallery-head{letter-spacing:.07em}.gallery-bottom{flex-direction:column}}
-.epoch{display:flex;justify-content:space-between;gap:8px;font:10px ui-monospace,monospace;letter-spacing:.08em}.epoch strong{font-weight:500;color:#dedbd0}.epoch span{color:var(--mute)}.evolve-track{height:2px;background:var(--line);margin:12px 0 17px}.evolve-track i{display:block;background:var(--accent);height:100%;width:0}.hits{display:flex;justify-content:space-between;gap:5px;margin-top:12px;font:9px ui-monospace,monospace;color:#7b7e73}.hits span{padding:6px 4px;border-bottom:1px solid #393c33}.hits b{font-weight:400}.hits .hit{color:var(--text);border-color:var(--accent)}a.action{text-align:center;text-decoration:none;line-height:1.4}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.gallery{position:sticky;top:0;align-self:start;min-height:100vh;justify-content:center}.workspace{align-items:start}.gallery-head{flex-wrap:wrap;gap:10px}.action[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}@media(max-width:930px){.gallery{position:relative;min-height:0}}@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
-select{width:100%;padding:10px;background:#22231e;color:#dedbd0;border:1px solid #484940;font-size:11px}.material-members{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px}.material-members label{display:flex;gap:7px;align-items:center;font-size:11px;color:#b5b8ab}.material-members input,.cycle-control input{accent-color:var(--accent)}.cycle-control{display:flex;gap:8px;align-items:center;color:#a5aa9d;font-size:11px}.journey-status{font:9px/1.6 ui-monospace,monospace;color:#babeb0;letter-spacing:.04em}.journey-status>span{display:block}#journeyQueue{color:var(--accent);min-height:15px}.journey-status .evolve-track{margin:8px 0 12px}
-.colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.palette{min-width:0}.source-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}.source-card{background:#20211d;border:1px solid #41443b;padding:4px;color:#b9beaf;cursor:pointer;min-width:0}.source-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.source-card span{font:9px/1.4 ui-monospace,monospace;display:block;padding:7px 0 3px}.source-card[aria-pressed="true"]{border-color:var(--accent);color:#f0e9da}.material-members{grid-template-columns:repeat(3,minmax(0,1fr))}.material-members label{font-size:10px}.study-note{margin:8px 0 17px;color:#9ca491;font-size:10px;line-height:1.6}select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <link rel="icon" href="data:,">
+  <title>ENTROPY — Sonic Relic</title>
+  <link rel="stylesheet" href="studio.css">
 </head>
-<body><div class="shell">
-<header class="header"><div class="brand">ENTROPY <span>/</span> LAB</div><span class="slash">/</span><div class="subbrand">Signal Archaeology — Visual Research Instrument</div><div class="headmeta">STUDY NO. 003 — V2.3</div></header>
-<main class="workspace">
-<section class="gallery">
-<div class="gallery-head"><span>01 / GENERATIVE IMAGE SYSTEM</span><span class="pill"><span class="live-dot" id="liveDot"></span><b id="statusCaption">DEMO CLOCK / 126 BPM</b></span></div>
-<div class="stage"><div class="device"><div class="canvas-wrap"><canvas id="art" width="360" height="360" aria-label="Entropy live visual artwork"></canvas></div><div class="device-label"><span>ENTROPY / LAB 003</span><strong>SIMULATED RGB DISPLAY / 360²</strong></div></div></div>
-<div class="gallery-bottom"><div class="notes"><b id="artTitle">FIELD / RECONSTRUCTION</b><br><span id="artText">An unstable data-material field; fractures accumulate, persist, and heal over time.</span></div><div class="counter" id="frameTag">FRAME 000000</div></div>
-</section>
-<aside class="sidebar">
-<div class="block"><div class="caption">01 / ART DIRECTION</div><div class="tabs"><button id="modeField" class="active">FIELD / ABSTRACT</button><button id="modeImage">IMAGE / DECAY</button></div>
-<div class="param" style="margin-top:18px"><div class="param-head"><label for="artStudy">Start from a study</label></div><select id="artStudy"><option value="original">ORIGINAL / living mineral</option><option value="discharge">DISCHARGE / electrical fractures</option><option value="afterimage">AFTERIMAGE / fossil mask</option><option value="negative">NEGATIVE / etched terrain</option><option value="prismatic">PRISMATIC / iridescent folds</option><option value="custom">CUSTOM / your direction</option></select><p class="study-note" id="studyDescription">A starting point for material, source and color. Every control remains yours to change.</p></div>
-<div class="param"><div class="param-head"><label for="artFamily">Material family</label></div><select id="artFamily"><option value="sediment">SEDIMENT / strata + dust</option><option value="mineral" selected>MINERAL / strata + shards + dust</option><option value="organic">ORGANIC / cells + dust</option><option value="discharge">DISCHARGE / arc + raster + shards</option><option value="spectral">SPECTRAL / echo + raster + prism</option><option value="geology">GEOLOGY / relief + prism + dust</option><option value="complete">FULL COLLECTION / all nine</option><option value="custom">CUSTOM / choose your set</option></select></div><p class="tiny" id="familyDescription"></p>
-<div class="material-members" id="materialMembers" aria-label="Materials in this family"><label><input type="checkbox" value="strata" checked> Strata</label><label><input type="checkbox" value="dust" checked> Dust</label><label><input type="checkbox" value="cells"> Cells</label><label><input type="checkbox" value="shards" checked> Shards</label></div>
-<div class="param"><div class="param-head"><label for="materialStyle">Move toward</label></div><select id="materialStyle"><option value="strata">STRATA / layered lines</option><option value="dust">DUST / stippled particles</option><option value="cells">CELLS / porous ink</option><option value="shards">SHARDS / mineral mosaic</option></select></div><p class="tiny" id="styleDescription">Fine layered lines, folds and persistent faults.</p>
-<label class="cycle-control"><input id="styleCycle" type="checkbox" checked> Evolve within this family</label>
-<div class="param" style="margin-top:18px"><div class="param-head"><label for="transitionMethod">Transition language</label></div><select id="transitionMethod"><option value="auto">COMPOSED / chosen for the pair</option><option value="coalesce">DISSOLVE → CONDENSE</option><option value="reshuffle">RESHUFFLE → REBUILD</option><option value="corrode">CORRODE → REGROW</option><option value="weave">UNTHREAD → WEAVE</option></select></div>
-<div class="param"><div class="param-head"><label for="transitionDuration">Transition duration</label><span id="transitionDurationVal">6 s</span></div><input id="transitionDuration" type="range" min="2" max="14" step="0.5" value="6"></div>
-<div class="journey-status"><span id="journeyLabel" aria-live="polite">STRATA / SETTLED</span><span id="journeyQueue"></span><div class="evolve-track"><i id="journeyMeter"></i></div></div><button class="wide-action" id="nextMaterial" style="width:100%">NEXT MATERIAL ↗</button><p class="tiny">Both materials stay alive during the passage. New choices queue smoothly; choose one material to hold its identity.</p></div>
-<div class="block"><div class="caption">02 / SIGNAL SOURCE</div><div class="actions"><button class="action on" id="demo">DEMO CLOCK</button><button class="action" id="mic">MICROPHONE</button></div><div style="height:9px"></div><label class="file-label" for="audioFile">LOAD LOCAL AUDIO FILE</label><input class="file" type="file" id="audioFile" accept="audio/*"><audio id="player" controls style="width:100%;margin-top:10px;height:30px;display:none"></audio><div id="sourceMessage" class="source" role="status">Synthetic kick / snare / hi-hat modulation (silent)</div></div>
-<div class="block"><div class="caption">03 / SOURCE LIBRARY</div><div class="source-library" id="sourceLibrary" aria-label="Image sources"></div><p class="tiny">Choose an image, then explore any material above. New sources dissolve into the current image.</p><label class="file-label" for="photoFile">UPLOAD IMAGE / LOCALLY PROCESSED</label><input class="file" type="file" id="photoFile" accept="image/*"><div class="source" id="photoMessage" role="status">Included botanical study · replace with your own photo</div><div class="param" style="margin-top:17px"><div class="param-head"><label for="photoSourceColor">Original image color</label><span id="photoSourceColorVal">0</span></div><input id="photoSourceColor" type="range" min="0" max="100" value="0"></div><p class="tiny">Blend the image's own pigments into the chosen palette. Monochrome removes their color too.</p></div>
-<div class="block"><div class="caption">04 / PALETTE SYSTEM</div><div class="colors" id="palettes"></div><div class="param" style="margin-top:18px"><div class="param-head"><label for="colorMode">Palette behavior</label></div><select id="colorMode"><option value="fixed">Keep selected palette</option><option value="drift">Slow palette drift</option><option value="mono">Monochrome</option></select></div><div class="param"><div class="param-head"><label for="colorFade">Palette transition</label><span id="colorFadeVal">6 s</span></div><input id="colorFade" type="range" min="1" max="16" value="6"></div><div class="param"><div class="param-head"><label for="colorNoise">Chromatic grain</label><span id="colorNoiseVal">12</span></div><input id="colorNoise" type="range" min="0" max="100" value="12"></div><p class="tiny">Keep a color world, let it drift, or remove color. Grain introduces restrained accent variation; it never randomizes the palette.</p></div>
-<div class="block"><div class="param"><div class="param-head"><label for="spectralSpread">Spectral color spread</label><span id="spectralSpreadVal">28</span></div><input id="spectralSpread" type="range" min="0" max="100" value="28"></div><p class="tiny">Introduce interference colors in Arc, Raster and Prism. Zero keeps the selected palette; monochrome overrides the spectrum.</p></div>
-<div class="block"><div class="caption">05 / EVOLUTION</div><div class="epoch"><strong id="epochName">01 / STRATA</strong><span id="epochNext">→ APERTURE</span></div><div class="evolve-track"><i id="epochMeter"></i></div><div class="actions"><button class="action" id="hold" aria-pressed="false">HOLD FORM</button><button class="action" id="next">NEXT FORM ↗</button></div><div class="param" style="margin-top:16px"><div class="param-head"><label for="evolution">Evolution rate</label><span id="evolutionVal">55</span></div><input id="evolution" type="range" min="0" max="100" value="55"></div><p class="tiny">Form changes continuously. Music accelerates the passage and leaves material behind.</p></div>
-<div class="block"><div class="caption">06 / RESPONSE & MATERIAL</div>
-<div class="param"><div class="param-head"><label for="punch">Percussion impact</label><span id="punchVal">80</span></div><input id="punch" type="range" min="0" max="100" value="80"></div>
-<div class="param"><div class="param-head"><label for="detail">Fine detail / hats</label><span id="detailVal">70</span></div><input id="detail" type="range" min="0" max="100" value="70"></div>
-<div class="param"><div class="param-head"><label for="flow">EQ influence / slow motion</label><span id="flowVal">40</span></div><input id="flow" type="range" min="0" max="100" value="40"></div>
-<div class="param"><div class="param-head"><label for="stress">Stress / 应力</label><span id="stressVal">58</span></div><input id="stress" type="range" min="0" max="100" value="58"></div>
-<div class="param"><div class="param-head"><label for="erosion">Erosion / 侵蚀</label><span id="erosionVal">46</span></div><input id="erosion" type="range" min="0" max="100" value="46"></div>
-<div class="param"><div class="param-head"><label for="memory">Memory / 记忆</label><span id="memoryVal">72</span></div><input id="memory" type="range" min="0" max="100" value="72"></div>
-<div class="param"><div class="param-head"><label for="response">Transient sensitivity</label><span id="responseVal">65</span></div><input id="response" type="range" min="0" max="100" value="65"></div>
-</div>
-<div class="block"><div class="caption">07 / SIGNAL & ATTACKS</div><div class="metrics"><div class="metric"><span>LOW</span><div class="meter"><i id="bassMeter"></i></div></div><div class="metric"><span>MID</span><div class="meter"><i id="midMeter"></i></div></div><div class="metric"><span>HIGH</span><div class="meter"><i id="highMeter"></i></div></div></div><div class="hits"><span id="kickHit">KICK <b>000</b></span><span id="snareHit">SNARE <b>000</b></span><span id="hatHit">DETAIL <b>000</b></span></div><p class="tiny" id="analysisMode">Independent attacks + slow EQ motion · demo</p><div class="actions" style="grid-template-columns:repeat(3,1fr)"><button class="action" id="testKick">KICK</button><button class="action" id="testSnare">SNARE</button><button class="action" id="testHat">TICK</button></div><p class="tiny">Test impacts (silent). EQ shapes the surface; attacks strike it. Drum estimates can overlap.</p></div>
-<div class="block"><div class="caption">08 / OUTPUT</div><div class="actions"><button class="action" id="export">EXPORT PNG</button><button class="action" id="reset">RESET MATERIAL</button><button class="action" id="pause" aria-pressed="false">PAUSE VISUAL</button><a class="action" href="research.html" target="_blank" rel="noopener">ARTIST FIELD NOTES ↗</a></div><p class="tiny" style="margin-bottom:0">Local browser preview, not ESP32 firmware. Mic may require HTTPS/localhost and user permission. Audio/image files are not uploaded to a server.</p></div>
-</aside>
-</main><footer class="footer"><span>ENTROPY / R&D — ONE VISUAL MATERIAL, TWO OBSERVATION MODES</span><span>LIVING TOPOLOGY · INDEPENDENT ATTACKS · LOCAL IMAGE DATA</span></footer>
-</div><script src="assets/study.js"></script><script src="assets/library.js"></script><script src="signal.js"></script><script src="transients.js"></script><script src="transitions.js"></script><script src="materials.js"></script><script src="visual.js"></script></body></html>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="15.5" cy="9.5" r="1.7"/><path d="m3 17 6-6 8.5 9m-3-3 3-3 3.5 3.5"/></symbol>
+  <symbol id="waves" viewBox="0 0 24 24"><path d="M2 7C8 7 6 1 12 5s5 4 10 0M2 13c6 0 4-6 10-2s5 4 10 0M2 19c6 0 4-6 10-2s5 4 10 0"/></symbol>
+  <symbol id="screen" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx=".5"/></symbol>
+  <symbol id="relic" viewBox="0 0 24 24"><path d="m5 2 4 6m10-6-4 6M7 8h10l2 2v8l-3 4H8l-3-4v-8z"/><rect x="9" y="11.5" width="6" height="6"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"/></symbol>
+  <symbol id="collapse" viewBox="0 0 24 24"><path d="M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6"/></symbol>
+  <symbol id="reload" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .9 6"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4.5" stroke-linecap="butt" d="M8 4v16m8-16v16"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+  <symbol id="skip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5v14l10-7z"/><path stroke-width="2" d="M19 5v14"/></symbol>
+  <symbol id="signal" viewBox="0 0 24 24"><path d="M2 12h3l3-9 5 18 3-13 2 4h4"/></symbol>
+  <symbol id="micIcon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3M7 8l5-5 5 5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="color" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><circle cx="7.5" cy="15" r="6"/><circle cx="16.5" cy="15" r="6"/></symbol>
+  <symbol id="motion" viewBox="0 0 24 24"><circle cx="15" cy="12" r="6"/><path d="M2 12h4M4 7h3M4 17h3"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6m4.5-10v14M12 2v20m4.5-15v10M21 9v6"/></symbol>
+</svg>
+<header class="header">
+  <h1><svg class="mark" aria-hidden="true" viewBox="0 0 40 32"><path fill="currentColor" stroke="none" d="M10 1h30l-5 7H5zM5 12h27l-5 7H0zM10 23h26l-5 7H5z"/></svg>ENTROPY</h1>
+  <span class="signature mono">Sonic Relic</span>
+  <div class="views segmented" role="group" aria-label="Preview">
+    <button id="viewArt" aria-pressed="true"><svg><use href="#screen"/></svg>Artwork</button>
+    <button id="viewPendant" aria-pressed="false" title="Fit live artwork to the pendant screen"><svg><use href="#relic"/></svg>Pendant</button>
+  </div>
+  <div class="output">
+    <a class="notes" href="research.html" target="_blank" rel="noopener">Field notes <svg><use href="#arrow"/></svg></a>
+    <button id="export" class="line-btn" title="Export PNG" aria-label="Export PNG"><svg><use href="#save"/></svg><span>Export PNG</span></button>
+    <button id="exportPendant" class="primary" title="Download this frame for the pendant"><svg><use href="#relic"/></svg>Save to pendant</button>
+  </div>
+</header>
+<main>
+  <section id="studio" aria-label="Live preview">
+    <div class="gallery">
+      <div class="gallery-head mono">
+        <div class="live"><i id="liveDot"></i><span id="statusCaption">Demo · 126 BPM</span></div>
+        <button id="trySplice" aria-pressed="false" title="Capture this frame and preview its response to browser audio">Try Splice</button>
+        <button id="focus" class="icon" title="Focus view (F)" aria-label="Focus view" aria-pressed="false">
+          <svg><use href="#expand"/></svg><svg><use href="#collapse"/></svg>
+        </button>
+      </div>
+      <div class="stage">
+        <div class="object">
+          <svg class="attachment behind" aria-hidden="true" viewBox="0 0 46 62">
+            <defs>
+              <pattern id="braid" width=".8" height=".8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                <rect width=".8" height=".8" fill="#232623" stroke="none"/><path d="M0 0v.8" stroke="#898a82" stroke-width=".5"/>
+              </pattern>
+              <path id="cord" d="M7.2 7Q-11-19-26-65M38.8 5.4Q55-19 70-65"/>
+              <g id="knot" stroke-width="1.3">
+                <path d="M-.3.1 1.5 1.3M-.4-1.3C-3.2.7 1.2 2.8 1 .8S-1.3-1.3-.4-1.3C1.5-2.4 2.4-.5.5.8" stroke="#b54328"/>
+                <path d="M-.4-1.3C-3.2.7 1.2 2.8 1 .8M-1-.9 1 .8" stroke="#ff9a6a" stroke-width=".3"/>
+              </g>
+            </defs>
+            <use href="#cord" stroke="#0a0c0b" stroke-width="1.85"/>
+            <use href="#cord" stroke="url(#braid)" stroke-width="1.5"/>
+          </svg>
+          <img id="board" alt="Splice pendant preview" hidden>
+          <div class="canvas-frame"><canvas id="art" width="360" height="360" aria-label="Live audio-reactive artwork"></canvas>
+            <canvas id="spliceScreen" width="240" height="240" aria-label="Splice response preview" hidden></canvas>
+          </div>
+          <svg class="attachment" aria-hidden="true" viewBox="0 0 46 62">
+            <use href="#knot" x="7.2" y="7"/><use href="#knot" x="38.8" y="5.4"/>
+          </svg>
+          <div class="corners" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="caption mono">
+        <span id="artTitle">Field</span>
+        <span id="frameTag"></span>
+        <span id="spliceInfo">Splice · Frame locked · 240 × 240</span>
+      </div>
+      <div id="pendantStatus" role="status"></div>
+    </div>
+    <div class="deck">
+      <div class="transport" role="group" aria-label="Visual playback">
+        <button class="icon" id="reset" aria-label="Reset material" title="Reset material (R)"><svg><use href="#reload"/></svg></button>
+        <button id="pause" aria-pressed="false" aria-label="Pause visual" title="Pause visual (Space)">
+          <svg><use href="#pauseIcon"/></svg><svg><use href="#playIcon"/></svg>
+        </button>
+        <button class="icon" id="next" title="Next form (N)" aria-label="Next form"><svg><use href="#skip"/></svg></button>
+      </div>
+      <div class="monitor" aria-hidden="true">
+        <canvas id="scope" width="360" height="48"></canvas>
+      </div>
+      <div class="inputs" role="group" aria-label="Audio input">
+        <button class="on" id="demo" aria-pressed="true" title="Silent demo at 126 BPM"><svg><use href="#signal"/></svg>Demo</button>
+        <button id="mic" aria-pressed="false" title="Listen to your microphone"><svg><use href="#micIcon"/></svg>Mic</button>
+        <button id="openAudio" aria-pressed="false" title="Load local audio"><svg><use href="#music"/></svg>Audio file</button>
+      </div>
+      <input type="file" id="audioFile" accept="audio/*" hidden>
+      <div id="sourceMessage" role="status">Silent demo</div>
+      <audio id="player" controls style="display:none"></audio>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <nav aria-label="Control sections">
+      <button data-section="visual" aria-current="location"><svg><use href="#layers"/></svg>Visual</button>
+      <button data-section="colorPanel"><svg><use href="#color"/></svg>Color</button>
+      <button data-section="motionPanel"><svg><use href="#motion"/></svg>Motion</button>
+      <button data-section="soundPanel"><svg><use href="#sound"/></svg>Sound</button>
+    </nav>
+    <div id="controls">
+      <section id="visual">
+        <div class="block">
+          <div class="row">
+            <h2><label for="artStudy">Study</label></h2>
+            <select id="artStudy" class="compact" aria-describedby="studyDescription">
+              <option value="original">Original</option><option value="discharge">Discharge</option>
+              <option value="afterimage">Afterimage</option><option value="negative">Negative</option>
+              <option value="prismatic">Prismatic</option><option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="studies" aria-label="Study presets">
+            <button data-study="original" title="Original" aria-label="Original" aria-pressed="true"><img id="originalThumb" alt=""></button>
+            <button data-study="discharge" title="Discharge" aria-label="Discharge"><img src="assets/v23-field-arc.png" alt=""></button>
+            <button data-study="afterimage" title="Afterimage" aria-label="Afterimage"><img src="assets/v23-image-echo.png" alt=""></button>
+            <button data-study="negative" title="Negative" aria-label="Negative"><img src="assets/v23-image-relief.png" alt=""></button>
+            <button data-study="prismatic" title="Prismatic" aria-label="Prismatic"><img src="assets/v23-image-prism.png" alt=""></button>
+          </div>
+          <p id="studyDescription" class="sr">A layered mineral field that reacts to sound.</p>
+          <div class="segmented modes" role="group" aria-label="Visual source">
+            <button id="modeField" aria-pressed="true"><svg><use href="#waves"/></svg>Field</button>
+            <button id="modeImage" aria-pressed="false"><svg><use href="#picture"/></svg>Image</button>
+          </div>
+          <div id="photoSlot"></div>
+        </div>
+        <div class="block">
+          <div class="row">
+            <h2>Material</h2>
+            <button id="nextMaterial" class="text-btn">Next <svg><use href="#arrow"/></svg></button>
+          </div>
+          <div class="pair">
+            <label>Family<select id="artFamily" aria-describedby="familyDescription">
+              <option value="sediment">Sediment</option><option value="mineral" selected>Mineral</option>
+              <option value="organic">Organic</option><option value="discharge">Discharge</option>
+              <option value="spectral">Spectral</option><option value="geology">Geology</option>
+              <option value="complete">All nine</option><option value="custom">Custom</option>
+            </select></label>
+            <label>Move toward<select id="materialStyle" aria-describedby="styleDescription">
+              <option value="strata">Strata</option><option value="dust">Dust</option>
+              <option value="cells">Cells</option><option value="shards">Shards</option>
+            </select></label>
+          </div>
+          <p class="sr" id="familyDescription"></p><p class="sr" id="styleDescription"></p>
+          <div id="materialMembers" role="group" aria-label="Materials in this family">
+            <label><input type="checkbox" value="strata" checked> Strata</label>
+            <label><input type="checkbox" value="dust" checked> Dust</label>
+            <label><input type="checkbox" value="cells"> Cells</label>
+            <label><input type="checkbox" value="shards" checked> Shards</label>
+          </div>
+          <label class="cycle">Cycle with each form<input id="styleCycle" type="checkbox" role="switch" checked></label>
+        </div>
+        <div class="block">
+          <div class="row">
+            <h2><label for="transitionMethod">Transition</label></h2>
+            <select id="transitionMethod" class="compact">
+              <option value="auto">Composed</option><option value="coalesce">Dissolve → Condense</option>
+              <option value="reshuffle">Reshuffle → Rebuild</option><option value="corrode">Corrode → Regrow</option>
+              <option value="weave">Unthread → Weave</option>
+            </select>
+          </div>
+          <label class="param">Duration<span id="transitionDurationVal">6 s</span>
+            <input id="transitionDuration" type="range" min="2" max="14" step="0.5" value="6">
+          </label>
+          <div class="journey mono"><span id="journeyLabel" aria-live="polite"></span><span id="journeyQueue"></span></div>
+          <div class="track"><i id="journeyMeter"></i></div>
+        </div>
+        <div id="librarySlot">
+          <div class="block" id="photos">
+            <div class="row"><h2>Image library</h2><button class="text-btn" id="openPhoto"><svg><use href="#up"/></svg>Upload</button></div>
+            <input type="file" id="photoFile" accept="image/*" hidden>
+            <div id="sourceLibrary" aria-label="Image sources"></div>
+            <p id="photoMessage" role="status"></p>
+            <label class="param">Original image color<span id="photoSourceColorVal">0</span>
+              <input id="photoSourceColor" type="range" min="0" max="100" value="0">
+            </label>
+          </div>
+        </div>
+      </section>
+      <section id="colorPanel">
+        <div class="block">
+          <div class="row">
+            <h2><label for="colorMode">Palette</label></h2>
+            <select id="colorMode" class="compact">
+              <option value="fixed">Fixed</option><option value="drift">Slow drift</option><option value="mono">Monochrome</option>
+            </select>
+          </div>
+          <div id="palettes"></div>
+          <label class="param">Palette transition<span id="colorFadeVal">6 s</span>
+            <input id="colorFade" type="range" min="1" max="16" value="6">
+          </label>
+          <label class="param">Chromatic grain<span id="colorNoiseVal">12</span>
+            <input id="colorNoise" type="range" min="0" max="100" value="12">
+          </label>
+          <label class="param">Spectral color spread<span id="spectralSpreadVal">28</span>
+            <input id="spectralSpread" type="range" min="0" max="100" value="28">
+          </label>
+          <p>Spectral spread adds interference colors to Arc, Raster and Prism. Monochrome removes all color.</p>
+        </div>
+      </section>
+      <section id="motionPanel">
+        <div class="block">
+          <div class="row"><h2>Evolution</h2><button id="hold" class="line-btn" aria-pressed="false">Hold form</button></div>
+          <div class="row mono"><span id="epochName">01 / STRATA</span><span id="epochNext"></span></div>
+          <div class="track"><i id="epochMeter"></i></div>
+          <label class="param">Evolution rate<span id="evolutionVal">55</span>
+            <input id="evolution" type="range" min="0" max="100" value="55">
+          </label>
+          <p>Hold the form to keep its shape while music moves the surface.</p>
+        </div>
+        <div class="block">
+          <h2>Surface</h2>
+          <label class="param">Stress<span id="stressVal">58</span><input id="stress" type="range" min="0" max="100" value="58"></label>
+          <label class="param">Erosion<span id="erosionVal">46</span><input id="erosion" type="range" min="0" max="100" value="46"></label>
+          <label class="param">Memory<span id="memoryVal">72</span><input id="memory" type="range" min="0" max="100" value="72"></label>
+        </div>
+      </section>
+      <section id="soundPanel">
+        <div class="block">
+          <h2>Signal</h2>
+          <div class="meters mono">
+            <div>Low<div class="track"><i id="bassMeter"></i></div></div>
+            <div>Mid<div class="track"><i id="midMeter"></i></div></div>
+            <div>High<div class="track"><i id="highMeter"></i></div></div>
+          </div>
+          <div class="hits mono">
+            <span id="kickHit">Kick <b>000</b></span><span id="snareHit">Snare <b>000</b></span><span id="hatHit">Hat <b>000</b></span>
+          </div>
+          <p class="info" id="analysisMode">Silent demo · 126 BPM</p>
+          <div class="hits">
+            <button class="line-btn" id="testKick">Kick</button><button class="line-btn" id="testSnare">Snare</button><button class="line-btn" id="testHat">Tick</button>
+          </div>
+          <p>Tap to test a silent impact. Each drum has a different effect.</p>
+        </div>
+        <div class="block">
+          <h2>Response</h2>
+          <label class="param">Percussion impact<span id="punchVal">80</span><input id="punch" type="range" min="0" max="100" value="80"></label>
+          <label class="param">Fine detail<span id="detailVal">70</span><input id="detail" type="range" min="0" max="100" value="70"></label>
+          <label class="param">EQ influence<span id="flowVal">40</span><input id="flow" type="range" min="0" max="100" value="40"></label>
+          <label class="param">Transient sensitivity<span id="responseVal">65</span><input id="response" type="range" min="0" max="100" value="65"></label>
+          <p>Audio stays on your device. Allow microphone access on localhost or HTTPS. Select Demo to disconnect.</p>
+        </div>
+        <footer>
+          <a class="notes" href="research.html" target="_blank" rel="noopener">Field notes <svg><use href="#arrow"/></svg></a>
+          <span class="mono">Sonic Relic</span>
+        </footer>
+      </section>
+    </div>
+  </aside>
+</main>
+<div id="drop" hidden>Drop an image or audio file</div>
+<script src="assets/study.js"></script>
+<script src="assets/library.js"></script>
+<script src="signal.js"></script>
+<script src="transients.js"></script>
+<script src="transitions.js"></script>
+<script src="materials.js"></script>
+<script src="visual.js"></script>
+<script src="studio.js"></script>
+<script src="pendant.js"></script>
+</body>
+</html>

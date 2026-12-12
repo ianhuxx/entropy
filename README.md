@@ -1,24 +1,46 @@
-# ENTROPY / Living Matter v2.3
+# Entropy / Sonic Relic
 
-An audio-reactive visual instrument with charcoal, bone-white and oxide material palettes. Updated 11 November 2026.
+A local visual instrument and the companion firmware for Splice B1, a music-reactive pendant. The studio runs nine materials in your browser. On the pendant a smaller program listens to its own microphone and draws three procedural scenes or animates a picture you transfer over USB.
 
-![Entropy new material studies](assets/new-material-studies.png)
+## Try the pendant
 
-## Open
+1. Open `index.html` or start the local server below. Start with the silent demo, drag in a track or enable **Mic**. The studio processes audio and photos on this computer.
+2. Choose **Pendant**. Set a study or drop in a photo. **Try Splice** captures a 240 × 240 frame, maps its colors to the device palette and makes twelve strips respond to your audio. **Back to live** lets you choose another frame.
+3. **Save to pendant** downloads `entropy.bmp`. Copy it to the root of a configured CIRCUITPY drive, eject, and restart. The exported file contains a single source frame. The microcontroller creates the motion locally. The browser uses its own audio analysis and does not predict the physical microphone's gain or timing.
+4. For a bare board or a bench build, start with the [pin map, firmware and calibration guide](firmware/README.md). The RP2040-Zero runs CircuitPython with a seven-pin 240 × 240 ST7789, an analog MAX4466 and one button. Use a USB data cable for transfer and a low-load-compatible USB source for playback. No audio files are stored on the board.
 
-Double-click `index.html`. The silent 126 BPM demo starts immediately. Load a local audio file to drive the artwork with music, or upload a photo for IMAGE / DECAY. Processing stays in your browser.
+The studio also exports full artwork to PNG. Press **F** for focus, **Esc** to exit, **Space** to pause, **N** for the next form and **R** to reset. The artwork, pendant preview and USB image export all work without an account.
 
-The bundled image is embedded in `assets/study.js`, so image processing and PNG export also work directly from disk. No packages, build, account or internet connection are required for the instrument.
+**Prototype status** · The firmware is bench-test source. Physical microphone levels, display variant, memory limits, frame rate and wearable fit still require the actual hardware. The public preview is an illustration. The manufacturing package is separate from the software repository.
 
-For microphone access, use localhost if your browser refuses permission on a file URL:
+## Run the studio
+
+The bundled pictures are embedded so the instrument needs no build, packages or remote assets. For microphone access, use localhost if your browser refuses permission on a file URL.
 
 ```powershell
 node serve.cjs
 ```
 
-Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server listens only on this computer's loopback interface. Select another port with the `ENTROPY_PORT` environment variable.
+Open `http://127.0.0.1:8765`. Stop with Ctrl+C. The server binds only to loopback. To use a different port set `ENTROPY_PORT`.
 
-## Changes
+## Checks
+
+```sh
+node tests/signal.test.cjs
+node tests/transient.test.cjs
+node tests/transitions.test.cjs
+node tests/pendant.test.cjs
+python -B firmware/test_firmware.py
+```
+
+Run the signal test first to create the audio fixture. The firmware tests use desktop Python, NumPy, Pillow and Node for the image bridge. See [firmware setup](firmware/README.md) for details. The optional Playwright routine in `tests/browser-instrument.js` covers narrow and wide layouts, pendant fit, motion, download and focus. Run it against the default local server.
+
+## Living Matter · browser renderer
+
+
+![Entropy new material studies](assets/new-material-studies.png)
+
+### Renderer features
 
 - Five new materials from the supplied visual references: electrical **Arc**, scan-line **Raster**, eroded **Echo**, etched **Relief** and iridescent **Prism**. Every material works with procedural forms and photographs, responds to percussion and participates in smooth material transitions.
 - Original **Fossil Mask** and **Prism Terrain** source artworks join the botanical study. Switch sources in the local library or upload your own; source changes dissolve instead of resetting the scene. Full-resolution originals and generation prompts are in `assets/sources/`.
@@ -94,10 +116,13 @@ Transitions and the five new materials use WebGL when available, with a simpler 
 
 Band-based estimation is not drum source separation. Snare, kick, vocals and synths can overlap. A physical microphone and your own tracks have not been acoustically calibrated. Browser analysis/render latency varies with hardware and music.
 
-This is a browser prototype, not ESP32 firmware. `docs/DEVELOPMENT_SPEC_ZH.md`, `docs/BOM_CNY.csv` and `firmware/README.md` are preserved v1 planning material; their prices, hardware assumptions and proposed algorithms are not newly verified. The untouched original is kept locally in `archive/sonic_relic_v1` and excluded from the shared repository.
+The v1 ESP32 notes in `docs/DEVELOPMENT_SPEC_ZH.md` and `docs/BOM_CNY.csv` are historical. Follow the [Splice hardware and firmware guide](firmware/README.md) for B1.
 
 ## Files
 
+- `studio.css` and `studio.js` — responsive layout, keyboard, drag and drop, live scope and focus controls.
+- `pendant.js` — device palette, Splice motion and 24-bit BMP encoding.
+- `firmware/` — CircuitPython application, tests and device instructions.
 - `index.html` — interface and script entry.
 - `signal.js` — band analysis and silent demo.
 - `transients.js` — raw-waveform transient detector and audio-worklet source.
@@ -110,7 +135,3 @@ This is a browser prototype, not ESP32 firmware. `docs/DEVELOPMENT_SPEC_ZH.md`, 
 - `research.html` — visual references and design rationale.
 - `serve.cjs` — optional dependency-free localhost server.
 - `tests/` — detector and browser checks.
-
-## Sharing this private repository
-
-Invite a GitHub collaborator from the repository Settings → Collaborators page. After accepting, they can clone the project or choose Code → Download ZIP, extract it, and open `index.html`. A private repository link alone does not grant access. This project is not automatically published as a website.
